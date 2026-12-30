@@ -5,7 +5,7 @@ export const SITE_OPERATOR = {
   postalCode: "1628 MT",
   city: "Hoorn",
   country: "Nederland",
-  email: "info@raimonvibe.com",
+  email: "raimonflower@gmail.com",
   appName: "Metro Amsterdam Live",
   appUrl: "https://amsterdammetro.nl",
 } as const;

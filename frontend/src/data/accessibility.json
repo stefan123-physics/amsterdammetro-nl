@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-15",
-  "lift_check": "2026-11-15",
+  "updated": "2026-12-30",
+  "lift_check": "2026-12-30",
   "stations": {
     "Amsterdam, Amstelstation": {
       "step_free": "yes",
@@ -33,11 +33,12 @@
       ]
     },
     "Amsterdam, Burg. De Vlugtlaan": {
-      "step_free": "yes",
+      "step_free": "no",
       "source": "checked",
       "osm": "node/2237721918",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-10-27; lift between street and metro platform in GVB's lift faults since 2026-12-30 (updated 28 Dec 11:33); set back to yes once it is no longer listed",
       "gvb_search": "Vlugtlaan",
+      "lift_out": true,
       "gvb_stops": [
         "NL:Q:30003205"
       ]
@@ -46,7 +47,7 @@
       "step_free": "no",
       "source": "checked",
       "osm": "node/5424713348",
-      "note": "GVB station pages NL:S:30009500 (metro 51/53/54) and NL:S:30009575 (metro 52) (CHB): Rolstoelvriendelijk, 2026-11-02. Lift to the metro on the Prins Hendrikkade side in GVB's lift faults since 2026-11-11; set back to yes once it is no longer listed",
+      "note": "GVB station pages NL:S:30009500 (metro 51/53/54) and NL:S:30009575 (metro 52) (CHB): Rolstoelvriendelijk, 2026-11-02. Prins Hendrikkade-side lift no longer in GVB's lift faults, 2026-12-30; lift busstation IJzijde–IJhal–metro 52 listed (updated 25 Dec 07:33); set back to yes once it is no longer listed",
       "gvb_search": "Centraal",
       "lift_out": true,
       "gvb_stops": [
@@ -355,12 +356,11 @@
       ]
     },
     "Amsterdam, Wibautstraat": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4073693628",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-10-27; lift between Grensstraat and the hall in GVB's lift faults since 2026-11-14 (updated 13 Nov 16:39); set back to yes once it is no longer listed",
+      "note": "GVB station page NL:S:30009512 (CHB, metro 51/53/54): Rolstoelvriendelijk, 2026-12-30; lift between Grensstraat and the hall no longer in GVB's lift faults, 2026-12-30",
       "gvb_search": "Wibautstraat",
-      "lift_out": true,
       "gvb_stops": [
         "NL:S:30009512"
       ]

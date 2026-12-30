@@ -1,7 +1,10 @@
+import { Globe } from "lucide-react";
+
 /**
- * Stefan's profiles, as inline SVG icons in their brand colours.
+ * Stefan's website (Lucide globe), then his profiles as inline SVG icons in
+ * their brand colours.
  *
- * Same glyphs (Simple Icons, CC0, credited in Credits) and addresses as the
+ * Same profile glyphs (Simple Icons, CC0, credited in Credits) and addresses as the
  * footer of stefan123-physics/chatbot-java-spring-ai. Colours: index.css.
  */
 export const SOCIAL_LINKS = [
@@ -31,9 +34,25 @@ export const SOCIAL_LINKS = [
   },
 ] as const;
 
+export const WEBSITE_LINK = {
+  label: "Website: stefan.gift",
+  href: "https://stefan.gift",
+} as const;
+
 export function SocialIcons() {
   return (
     <ul className="social-icons" aria-label="Social links">
+      <li>
+        <a
+          href={WEBSITE_LINK.href}
+          className="icon"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={WEBSITE_LINK.label}
+        >
+          <Globe className="social-svg social-website" aria-hidden focusable="false" />
+        </a>
+      </li>
       {SOCIAL_LINKS.map(({ href, label, icon, d }) => (
         <li key={href}>
           <a href={href} className="icon" target="_blank" rel="noopener noreferrer" aria-label={label}>

@@ -273,7 +273,15 @@ export function Sidebar({
       </div>
       <div className="shrink-0 border-t border-gray-200 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-4 pt-3 dark:border-gray-800">
         <p className="mb-2 text-center text-xs text-gray-600 dark:text-gray-300">
-          © <Num>{String(new Date().getFullYear())}</Num> <strong className="font-semibold">Stefan</strong>
+          © <Num>{String(new Date().getFullYear())}</Num>{" "}
+          <a
+            href="https://stefan.gift"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+          >
+            Stefan
+          </a>
         </p>
         <SocialIcons />
       </div>

@@ -125,6 +125,16 @@ a {
   fill: #000;
 }
 
+/* Lucide's globe is drawn with strokes, so it takes a colour instead of a fill. */
+.social-website {
+  fill: none;
+  color: #000;
+}
+
+.dark .social-website {
+  color: #fff;
+}
+
 /* The two black brands would vanish against the dark sidebar. */
 .dark .social-x,
 .dark .social-github {

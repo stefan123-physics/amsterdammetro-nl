@@ -4,7 +4,7 @@ import "../maplibreSetup";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Map, useControl, NavigationControl } from "react-map-gl/maplibre";
 import type { MapRef } from "react-map-gl/maplibre";
-import { MapboxOverlay, MapboxOverlayProps } from "@deck.gl/mapbox";
+import { MapLibreOverlay, type MapLibreOverlayProps } from "@deck.gl/maplibre";
 import { IconLayer, PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import { TripsLayer } from "@deck.gl/geo-layers";
 import { AnimatedTrain, Line, ShapeGeom, Station } from "../types";
@@ -58,8 +58,8 @@ function FoldedAttribution() {
 
 // deck.gl attached as a maplibre overlay control: shares the map camera, so
 // pitch/rotate (right-drag) works on every layer including 3D buildings.
-function DeckGLOverlay(props: MapboxOverlayProps) {
-  const overlay = useControl<MapboxOverlay>(() => new MapboxOverlay(props));
+function DeckGLOverlay(props: MapLibreOverlayProps) {
+  const overlay = useControl<MapLibreOverlay>(() => new MapLibreOverlay(props));
   overlay.setProps(props);
   return null;
 }

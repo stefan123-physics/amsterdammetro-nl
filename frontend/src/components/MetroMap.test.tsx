@@ -82,7 +82,7 @@ function fakeMap() {
 let map: ReturnType<typeof fakeMap>;
 
 vi.mock("../webgl", () => ({ getWebGLStatus: () => ({ ok: true }) }));
-vi.mock("@deck.gl/mapbox", () => ({ MapboxOverlay: class { setProps() {} } }));
+vi.mock("@deck.gl/maplibre", () => ({ MapLibreOverlay: class { setProps() {} } }));
 vi.mock("react-map-gl/maplibre", () => ({
   // Hands MetroMap the fake map, then reports it loaded, as react-map-gl does.
   Map: forwardRef(function FakeMap(props: { onLoad?: () => void; children?: React.ReactNode }, ref) {

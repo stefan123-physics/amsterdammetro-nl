@@ -97,15 +97,15 @@ Needs the backend running on `http://localhost:8020` (or pass its URL). It reads
 
 ## Status per station
 
-As of the last full check, **2026-10-27**, and the lift check of **2026-11-15**: 29 step-free, 10 not.
+As of the last full check, **2026-10-27**, and the lift check of **2026-12-30**: 29 step-free, 10 not.
 
 | Station | Status | Why | GVB page |
 |---|---|---|---|
 | Amstelstation | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009514](https://www.gvb.nl/reisinformatie/halte/NL:S:30009514) |
 | Amstelveenseweg | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30007343](https://www.gvb.nl/reisinformatie/halte/NL:Q:30007343) |
 | Bullewijk | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-10-29 | [NL:S:30009524](https://www.gvb.nl/reisinformatie/halte/NL:S:30009524) |
-| Burg. De Vlugtlaan | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30003205](https://www.gvb.nl/reisinformatie/halte/NL:Q:30003205) |
-| Centraal Station | ❌ not step-free | lift out of service (GVB lift faults, Prins Hendrikkade side, since 2026-11-11) | [NL:S:30009500](https://www.gvb.nl/reisinformatie/halte/NL:S:30009500) (51/53/54), [NL:S:30009575](https://www.gvb.nl/reisinformatie/halte/NL:S:30009575) (52) |
+| Burg. De Vlugtlaan | ❌ not step-free | lift out of service (GVB lift faults, street–metro platform, since 2026-12-28) | [NL:Q:30003205](https://www.gvb.nl/reisinformatie/halte/NL:Q:30003205) |
+| Centraal Station | ❌ not step-free | lift out of service (GVB lift faults, busstation IJzijde–IJhal–metro 52, since 2026-12-25) | [NL:S:30009500](https://www.gvb.nl/reisinformatie/halte/NL:S:30009500) (51/53/54), [NL:S:30009575](https://www.gvb.nl/reisinformatie/halte/NL:S:30009575) (52) |
 | De Pijp | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009581](https://www.gvb.nl/reisinformatie/halte/NL:S:30009581) |
 | Europaplein | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:S:30009583](https://www.gvb.nl/reisinformatie/halte/NL:S:30009583) |
 | Gaasperplas | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:S:30009550](https://www.gvb.nl/reisinformatie/halte/NL:S:30009550) |
@@ -139,14 +139,15 @@ As of the last full check, **2026-10-27**, and the lift check of **2026-11-15**:
 | Vijzelgracht | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30009579](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009579) |
 | Waterlooplein | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-13 | [NL:S:30009508](https://www.gvb.nl/reisinformatie/halte/NL:S:30009508) |
 | Weesperplein | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-01 | [NL:S:30009510](https://www.gvb.nl/reisinformatie/halte/NL:S:30009510) |
-| Wibautstraat | ❌ not step-free | lift out of service (GVB lift faults, since 2026-11-14) | [NL:S:30009512](https://www.gvb.nl/reisinformatie/halte/NL:S:30009512) |
+| Wibautstraat | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-12-30 | [NL:S:30009512](https://www.gvb.nl/reisinformatie/halte/NL:S:30009512) |
 
 Keep this table in step with `accessibility.json` when a station changes.
 
 ## Open items
 
-- **Centraal Station**: set back to "yes" and remove `lift_out` once GVB's lift faults no longer list the Prins Hendrikkade-side metro lift.
-- **Wibautstraat**: set back to "yes" and remove `lift_out` once GVB's lift faults no longer list the Grensstraat–hall lift.
+- **Centraal Station**: set back to "yes" and remove `lift_out` once GVB's lift faults no longer list the busstation IJzijde–IJhal–metro 52 lift.
+- **Burg. De Vlugtlaan**: set back to "yes" and remove `lift_out` once GVB's lift faults no longer list the street–platform lift. Its search term "Vlugtlaan" is not yet tested in GVB's search box.
+- **Full station check**: overdue; the last one was 2026-10-27 (monthly).
 - **Search terms**: checked against a live fault for Weesperplein, Diemen Zuid, Lelylaan, Centraal, Station Zuid, Overamstel, Waterlooplein, Ganzenhoef and Wibautstraat. The others are GVB's station names, shortened; confirm each when it first shows a fault.
 
 ## Check log
@@ -155,6 +156,7 @@ Newest first. One line per check, even when nothing changed.
 
 | Date | Kind | Result | By |
 |---|---|---|---|
+| 2026-12-30 | lift faults | First check since 2026-11-15 (weekly checks missed). New fault at Burg. De Vlugtlaan (lift street–metro platform, updated 28 Dec 11:33) → no, `lift_out`; search term not re-tested (cookie banner). Wibautstraat no longer listed; station page NL:S:30009512 still Rolstoelvriendelijk (metro 51/53/54) → yes, `lift_out` removed. Centraal Station's Prins Hendrikkade-side lift no longer listed, but the lift busstation IJzijde–IJhal–metro 52 is (updated 25 Dec 07:33) → stays no, `lift_out`. No other lift faults. Escalator faults (De Pijp hall–Ceintuurbaan, Europaplein exit RAI, Centraal Station hellingbaan metro hall–Stationsplein-Oost and IJhal–busstation, Rietlandpark) don't change step-free. "Binnenkort" not checked: the cookie banner was left for the user. 2 GVB page loads, by Claude in the browser pane. Still 29 step-free. | maintainer + Claude |
 | 2026-11-15 | lift faults | No change. Only two lift faults listed: Wibautstraat (Grensstraat–hall, updated 13 Nov 16:39) and Centraal Station (Prins Hendrikkade side, updated 11 Nov 11:53) → both stay no, `lift_out`. No new metro lift faults. Escalator faults (Centraal Station hellingbaan metro hall–Stationsplein-Oost and Zuid-to-Oost platforms; Europaplein exit Scheldeplein; Station Bijlmer ArenA hall–metro platform; Rokin exit Spui; Ganzenhoef hall–metro platform; Rietlandpark) don't change step-free; Europaplein and Bijlmer ArenA are "niet rolstoelvriendelijk" anyway. "Binnenkort" (after the user chose in the cookie banner): no planned lift faults; escalator maintenance at Station RAI (hall–platform, 23 Nov–8 Dec) doesn't change step-free. 1 GVB page load, by Claude in the browser pane. Still 29 step-free. | maintainer + Claude |
 | 2026-11-14 | lift faults | Ganzenhoef, Waterlooplein and Overamstel still not listed → stay yes. Centraal Station's Prins Hendrikkade-side metro lift (updated 11 Nov 11:53) still listed → stays no, `lift_out`; search term "Centraal" finds it (1 resultaat). New fault at Wibautstraat (lift between Grensstraat and the hall, updated 13 Nov 16:39) → no, `lift_out`; search term "Wibautstraat" finds it (1 resultaat). Isolatorweg's lift no longer listed (it is "niet rolstoelvriendelijk" anyway). Escalator faults (Rokin exit Spui, Ganzenhoef hall–metro platform, Rietlandpark) don't change step-free. "Binnenkort" not checked: the cookie banner was left for the user. GVB's station pages announce the test weekend for the new metro network (14–16 Nov, all lines); the alerts feed had no message for it at 03:24. 4 GVB page loads, by Claude in the browser pane. Now 29 step-free. | maintainer + Claude |
 | 2026-11-13 | lift faults | Ganzenhoef, Waterlooplein and Overamstel no longer listed; their station pages (NL:S:30009546, NL:S:30009508, NL:Q:30009563) still Rolstoelvriendelijk → yes, `lift_out` removed. New fault at Centraal Station: lift to the metro on the Prins Hendrikkade side (updated 11 Nov 11:53) → no, `lift_out`; search term "Centraal" not re-tested (cookie banner), it found Centraal's faults on 2026-11-02. New fault at Isolatorweg (lift street–platform, updated 10 Nov 07:57), but it is "niet rolstoelvriendelijk" anyway → stays no, no `lift_out`. Station Zuid's WTC-side tram/bus lift no longer listed. Escalator faults (Ganzenhoef hall–metro platform, Rietlandpark) don't change step-free. "Binnenkort" not checked: the cookie banner was left for the user. 4 GVB page loads, by Claude in the browser pane. Now 30 step-free. | maintainer + Claude |

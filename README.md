@@ -143,7 +143,7 @@ Full attribution: **[docs/attribution.md](docs/attribution.md)** (also shown in 
 - 🚇 **Transit data:** [OVapi](https://gtfs.ovapi.nl/) / [openOV](https://openov.nl/) / [NDOV](https://ndov.nl/) — GVB metro GTFS (not affiliated with GVB)
 - 🗺️ **Map tiles:** [OpenFreeMap](https://openfreemap.org/) · [OpenStreetMap](https://www.openstreetmap.org/copyright) · [OpenMapTiles](https://openmaptiles.org/)
 - 🧭 **Map engine:** [MapLibre GL JS](https://maplibre.org/) · [deck.gl](https://deck.gl/)
-- 🎨 **Icons:** [Font Awesome](https://fontawesome.com/) by Fonticons, Inc.
+- 🎨 **Icons:** [Simple Icons](https://simpleicons.org/)
 - 💡 **Inspiration:** [londonunderground.live](https://www.londonunderground.live/) by Ben James
 
 ## 📄 License

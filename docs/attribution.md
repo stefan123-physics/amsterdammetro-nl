@@ -71,7 +71,7 @@ The 3D view uses **three.js** (MIT), loaded on the 404 page only.
 
 | Provider | URL | Notice |
 |---|---|---|
-| **Font Awesome Free** | https://fontawesome.com/license/free | Social icons (inlined as SVG) — icons by [Fonticons, Inc.](https://fontawesome.com/) |
+| **Simple Icons** | https://simpleicons.org/ | Social icons (inlined as SVG), CC0 |
 | **Lucide** | https://lucide.dev/license | UI and map-style icons (ISC license) |
 
 ## Inspiration
@@ -85,6 +85,6 @@ The 3D view uses **three.js** (MIT), loaded on the 404 page only.
 | Item | Detail |
 |---|---|
 | **Site** | https://amsterdammetro.nl |
-| **Source** | https://github.com/raimonvibe/amsterdam-metro-v2 |
+| **Source** | https://github.com/stefan123-physics/amsterdammetro-nl |
 | **License** | MIT — see [LICENSE](../LICENSE) |
-| **Author** | raimonvibe |
+| **Author** | Stefan |

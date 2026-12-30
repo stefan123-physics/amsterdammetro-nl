@@ -50,7 +50,7 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
             <p lang="en" className="mt-3 rounded-lg bg-gray-100 p-2.5 text-xs leading-relaxed text-gray-700 dark:bg-gray-900 dark:text-gray-200">
               {txt.privacyDutchOnly}{" "}
               <a
-                href="https://github.com/raimonvibe/amsterdam-metro-v2/blob/main/docs/privacy-policy.md"
+                href="https://github.com/stefan123-physics/amsterdammetro-nl/blob/main/docs/privacy-policy.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-2"
@@ -67,12 +67,12 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
             <p>
               Dit privacybeleid geldt voor <strong>{o.appName}</strong> ({o.appUrl}), een
               onofficiële live metrokaart van de Amsterdamse GVB-metro, beheerd door{" "}
-              <strong>{o.businessName}</strong> ({o.businessUrl}).
+              <strong>{o.name}</strong>.
             </p>
             <p className="mt-2">
               <strong>Verwerkingsverantwoordelijke</strong>
               <br />
-              {o.contactName} / {o.businessName}
+              {o.name}
               <br />
               {o.addressLine}
               <br />
@@ -348,12 +348,10 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
             <p>
               Vragen over dit privacybeleid of onze gegevensverwerking:
               <br />
-              {o.contactName} —{" "}
+              {o.name} —{" "}
               <a href={`mailto:${o.email}`} className="underline underline-offset-2">
                 {o.email}
               </a>
-              <br />
-              {o.businessName} · {o.businessUrl}
             </p>
           </section>
 

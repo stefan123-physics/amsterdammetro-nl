@@ -465,7 +465,7 @@ export function notFoundHtml(assets: NotFoundAssets): string {
           <ul></ul>
         </section>
         <p class="actions"><a class="primary" href="/">Live 3D-metrokaart</a><a href="/reisinfo">Reisinformatie en reisplanner</a></p>
-        <p class="report">Link stuk? <a data-report href="https://github.com/raimonvibe/amsterdam-metro-v2/issues/new">Meld het (GitHub)</a>, dan repareren we hem.</p>
+        <p class="report">Link stuk? <a data-report href="https://github.com/stefan123-physics/amsterdammetro-nl/issues/new">Meld het (GitHub)</a>, dan repareren we hem.</p>
       </div>
       <div data-lang="en" lang="en" data-copy>
         <p class="suggest" data-suggest hidden></p>
@@ -483,7 +483,7 @@ export function notFoundHtml(assets: NotFoundAssets): string {
           <ul></ul>
         </section>
         <p class="actions"><a class="primary" href="/en/">Live 3D metro map</a><a href="/en/reisinfo">Travel info and journey planner</a></p>
-        <p class="report">Broken link? <a data-report href="https://github.com/raimonvibe/amsterdam-metro-v2/issues/new">Report it (GitHub)</a> and we'll fix it.</p>
+        <p class="report">Broken link? <a data-report href="https://github.com/stefan123-physics/amsterdammetro-nl/issues/new">Report it (GitHub)</a> and we'll fix it.</p>
       </div>
       </div>
     </main>

@@ -44,7 +44,7 @@ a {
   color: rgb(115 92 58);
 }
 
-/* Social icons — same pattern as github.com/raimonvibe/eleven-up */
+/* Social icons */
 .social-icons {
   list-style: none;
   margin: 0;
@@ -85,6 +85,8 @@ a {
 
 .social-svg {
   display: block;
+  width: 1.35rem;
+  height: 1.35rem;
   fill: currentColor;
   transition: opacity 0.2s ease, filter 0.2s ease;
 }
@@ -100,12 +102,12 @@ a {
 }
 
 /* Brand colours. Set as fill on the svg, which beats the colour inherited from
-   .icon:hover — so the greyscale hover rules above only move the globe. */
-.social-svg:not(.social-globe) {
+   .icon:hover. */
+.social-svg {
   opacity: 0.88;
 }
 
-.social-icons .icon:hover .social-svg:not(.social-globe) {
+.social-icons .icon:hover .social-svg {
   opacity: 1;
   filter: saturate(1.15);
 }
@@ -114,42 +116,22 @@ a {
   fill: #ff0000;
 }
 
-.social-facebook {
-  fill: #1877f2;
-}
-
 .social-linkedin {
   fill: #0a66c2;
 }
 
 .social-x,
-.social-github,
-.social-medium,
-.social-tiktok {
+.social-github {
   fill: #000;
 }
 
-.social-tiktok .tiktok-cyan {
-  fill: #25f4ee;
-}
-
-.social-tiktok .tiktok-magenta {
-  fill: #fe2c55;
-}
-
-.social-instagram {
-  fill: url(#ig-gradient);
-}
-
-/* The four black brands would vanish against the dark sidebar. */
+/* The two black brands would vanish against the dark sidebar. */
 .dark .social-x,
-.dark .social-github,
-.dark .social-medium,
-.dark .social-tiktok {
+.dark .social-github {
   fill: #fff;
 }
 
-/* Windows High Contrast: one system colour, no gradient or offset copies. */
+/* Windows High Contrast: one system colour. */
 @media (forced-colors: active) {
   .social-svg,
   .social-svg path {

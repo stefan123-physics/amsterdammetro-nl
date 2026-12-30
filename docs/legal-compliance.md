@@ -14,7 +14,7 @@ Related: [attribution.md](./attribution.md) · [privacy-policy.md](./privacy-pol
 | **GVB / trademark** | ✅ OK with disclaimers | No logo; clear “unofficial” notice in app |
 | **OpenStreetMap / tiles** | ✅ OK | MapLibre attribution control on map |
 | **Open-source libs** | ✅ OK | MIT/BSD; LICENSE file present |
-| **Font Awesome** | ✅ OK | Free icons; attribution in credits |
+| **Simple Icons** | ✅ OK | CC0; attribution in credits |
 | **Privacy (GDPR)** | ✅ Compliant | In-app policy + docs; localStorage only; Render as processor |
 | **Your MIT license** | ✅ OK | Copyright notice in LICENSE |
 
@@ -70,7 +70,7 @@ Related: [attribution.md](./attribution.md) · [privacy-policy.md](./privacy-pol
 | This repo | MIT | ✅ LICENSE file with copyright |
 | MapLibre GL JS | BSD-3-Clause | ✅ Preserve copyright in source distributions |
 | deck.gl, React, FastAPI | MIT | ✅ |
-| Font Awesome Free | Icons: CC BY 4.0; Fonts: SIL OFL | ✅ Credit + link to license/free |
+| Simple Icons | CC0 1.0 | ✅ Credit (not required) |
 
 Redistributing built frontend includes minified third-party JS — standard for web apps; source available on GitHub.
 
@@ -78,7 +78,7 @@ Redistributing built frontend includes minified third-party JS — standard for 
 
 ## 5. Privacy (GDPR / AVG)
 
-**Data controller:** Raimon / raimonvibe — see [privacy-policy.md](./privacy-policy.md).
+**Data controller:** Stefan — see [privacy-policy.md](./privacy-policy.md).
 
 | Data | Stored? | Where |
 |---|---|---|

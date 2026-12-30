@@ -1,8 +1,6 @@
 /** Operator / verwerkingsverantwoordelijke voor juridische pagina's. */
 export const SITE_OPERATOR = {
-  businessName: "raimonvibe",
-  businessUrl: "https://raimonvibe.eu",
-  contactName: "Raimon",
+  name: "Stefan",
   addressLine: "Timpaan 1-B",
   postalCode: "1628 MT",
   city: "Hoorn",
@@ -12,4 +10,4 @@ export const SITE_OPERATOR = {
   appUrl: "https://amsterdammetro.nl",
 } as const;
 
-export const PRIVACY_POLICY_VERSION = "2026-11-02";
+export const PRIVACY_POLICY_VERSION = "2026-12-30";

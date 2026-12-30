@@ -63,7 +63,7 @@ describe("404 page logic", () => {
 
   it("reports a broken link with the path only, in the page's language", () => {
     const url = new URL(issueUrl("/reisinfo/xyz", "nl"));
-    expect(url.origin + url.pathname).toBe("https://github.com/raimonvibe/amsterdam-metro-v2/issues/new");
+    expect(url.origin + url.pathname).toBe("https://github.com/stefan123-physics/amsterdammetro-nl/issues/new");
     expect(url.searchParams.get("title")).toBe("Kapotte link: /reisinfo/xyz");
     expect(url.searchParams.get("labels")).toBe("404");
     expect(new URL(issueUrl("/x", "en")).searchParams.get("title")).toBe("Broken link: /x");

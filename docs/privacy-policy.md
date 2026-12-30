@@ -1,6 +1,6 @@
 # Privacy Policy — Amsterdam Metro Live
 
-**Last updated:** 2026-11-02  
+**Last updated:** 2026-12-30  
 **App URL:** https://amsterdammetro.nl
 
 This is the English version of the privacy policy shown in the app at `/privacy` (in Dutch, `frontend/src/components/PrivacyPolicy.tsx`). The two say the same; if they ever differ, the Dutch version applies. Operator details are defined in `frontend/src/legal/site.ts`.
@@ -9,11 +9,11 @@ This is the English version of the privacy policy shown in the app at `/privacy`
 
 ## 1. Who we are
 
-This privacy policy applies to **Amsterdam Metro Live** (https://amsterdammetro.nl), an unofficial live map of the Amsterdam GVB metro operated by **raimonvibe** (https://raimonvibe.eu).
+This privacy policy applies to **Amsterdam Metro Live** (https://amsterdammetro.nl), an unofficial live map of the Amsterdam GVB metro operated by **Stefan**.
 
 **Data controller**
 
-Raimon / raimonvibe  
+Stefan  
 Timpaan 1-B  
 1628 MT Hoorn, Netherlands  
 Email: info@raimonvibe.com
@@ -114,7 +114,7 @@ We may update this privacy policy from time to time. The "Last updated" date at 
 
 ## 12. Contact
 
-Questions about this privacy policy or how we process data: Raimon — **info@raimonvibe.com** · raimonvibe · https://raimonvibe.eu
+Questions about this privacy policy or how we process data: Stefan — **info@raimonvibe.com**
 
 ---
 

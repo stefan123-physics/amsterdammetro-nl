@@ -30,7 +30,7 @@ export function themeFor(savedStyle: string | null): "dark" | "light" {
   return (DARK_STYLES as readonly string[]).includes(savedStyle ?? "") ? "dark" : "light";
 }
 
-export const REPO_ISSUES = "https://github.com/raimonvibe/amsterdam-metro-v2/issues/new";
+export const REPO_ISSUES = "https://github.com/stefan123-physics/amsterdammetro-nl/issues/new";
 
 export const langOfPath = (path: string): Lang => (path === "/en" || path.startsWith("/en/") ? "en" : "nl");
 

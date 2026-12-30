@@ -101,7 +101,7 @@ export const en: Dict = {
   creditTiles: "Map tiles",
   creditMap: "Map & 3D",
   creditIcons: "Icons",
-  creditIconsNote: "Social icons by Fonticons, Inc.; other icons by Lucide.",
+  creditIconsNote: "Social icons by Simple Icons; other icons by Lucide.",
   creditInspiration: "Inspiration",
   creditInspirationNote: "By Ben James.",
   storedLocally: "Map style and language are only stored locally.",

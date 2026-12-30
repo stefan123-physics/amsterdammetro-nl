@@ -99,7 +99,7 @@ export const nl = {
   creditTiles: "Kaarttegels",
   creditMap: "Kaart & 3D",
   creditIcons: "Pictogrammen",
-  creditIconsNote: "Social-pictogrammen door Fonticons, Inc.; overige pictogrammen door Lucide.",
+  creditIconsNote: "Social-pictogrammen door Simple Icons; overige pictogrammen door Lucide.",
   creditInspiration: "Inspiratie",
   creditInspirationNote: "Door Ben James.",
   storedLocally: "Kaartstijl en taal worden alleen lokaal opgeslagen.",

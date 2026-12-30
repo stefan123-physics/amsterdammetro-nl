@@ -1,5 +1,4 @@
 import { useT, type Dict } from "../i18n";
-import { Num } from "./Num";
 
 /** Bronvermelding en gebruikte diensten. Labels and notes are string keys. */
 
@@ -34,8 +33,8 @@ export const CREDITS: readonly { label: Key; items: readonly { name: string; hre
     label: "creditIcons",
     items: [
       {
-        name: "Font Awesome Free",
-        href: "https://fontawesome.com/license/free",
+        name: "Simple Icons",
+        href: "https://simpleicons.org/",
       },
       { name: "Lucide", href: "https://lucide.dev/license" },
     ],
@@ -97,13 +96,12 @@ export function Credits({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
         </button>
       </p>
       <p className="mt-2 text-gray-600 dark:text-gray-300">
-        © <Num>{String(new Date().getFullYear())}</Num>{" "}
         <a href="https://amsterdammetro.nl" className={creditLink}>
           amsterdammetro.nl
         </a>
         {" · "}
         <a
-          href="https://github.com/raimonvibe/amsterdam-metro-v2"
+          href="https://github.com/stefan123-physics/amsterdammetro-nl"
           target="_blank"
           rel="noopener noreferrer"
           className={creditLink}

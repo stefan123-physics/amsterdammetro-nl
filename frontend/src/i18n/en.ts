@@ -34,7 +34,7 @@ export const en: Dict = {
   noDepartures: "No departures in the next 45 minutes",
   now: "now",
   min: "min",
-  following: "Following",
+  followingTrain: (line: string, to: string) => `Following metro ${line} to ${to}`,
   line: "Line",
   from: "From",
   to: "To",

@@ -32,7 +32,7 @@ export const nl = {
   noDepartures: "Geen vertrekken in 45 minuten",
   now: "nu",
   min: "min",
-  following: "Volgen",
+  followingTrain: (line: string, to: string) => `Je volgt metro ${line} naar ${to}`,
   line: "Lijn",
   from: "Van",
   to: "Naar",

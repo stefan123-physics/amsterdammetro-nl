@@ -948,7 +948,8 @@ export function MetroMap({
     map.on("dragstart", stop);
     const id = setInterval(() => {
       const tr = trains.find((x) => x.id === followedTrainId);
-      if (!tr) {
+      // Gone, or its line switched off: no train to see and no card to close.
+      if (!tr || !visibleLines.includes(tr.line)) {
         onStopFollow();
         return;
       }
@@ -972,7 +973,7 @@ export function MetroMap({
       clearInterval(id);
       map.off("dragstart", stop);
     };
-  }, [followedTrainId, trains, shapes, onStopFollow, laneRefs, paused]);
+  }, [followedTrainId, trains, shapes, visibleLines, onStopFollow, laneRefs, paused]);
 
   // Memoised: a fresh array every render (30 a second, from the train clock)
   // made deck.gl rebuild the four rail layers and the station dots and names
@@ -1354,11 +1355,11 @@ export function MetroMap({
     if (hoverLeft) setHover(null);
   }, [hoverLeft]);
   const popupTrain =
-    (!hoverLeft && hoveredTrain) ||
-    // Following a train shows its card, on every device: on touch there is no
-    // hover to bring it up, and on desktop the train drives out from under
-    // the pointer as soon as the camera follows it.
-    (followedTrainId ? positioned.find((tr) => tr.id === followedTrainId) : undefined);
+    // A followed train keeps its card, on every device, until following stops:
+    // its ✕ must stay in reach, and the follow-cam slides other trains under a
+    // still pointer. Clicking another train still switches to it.
+    (followedTrainId ? positioned.find((tr) => tr.id === followedTrainId) : undefined) ||
+    (!hoverLeft && hoveredTrain);
   const popupScreen = popupTrain && map ? map.project(popupTrain.center) : null;
 
   // No WebGL at all: say so briefly, then lead to what works without it (the

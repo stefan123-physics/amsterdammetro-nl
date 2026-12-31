@@ -178,7 +178,6 @@ export function SearchBox({
       <div className="relative w-full">
         <button
           type="button"
-          aria-label={label}
           aria-haspopup="dialog"
           onClick={() => {
             setActive(-1);
@@ -188,6 +187,9 @@ export function SearchBox({
             compact ? "h-9 text-sm" : "h-10 text-[15px]"
           }`}
         >
+          {/* Text, not an aria-label: that hid the chosen station from screen
+              readers, and voice control didn't know the words on screen. */}
+          <span className="sr-only">{label}:</span>{" "}
           <Search size={compact ? 14 : 16} className="shrink-0 text-[#6b6455] dark:text-[#8b93a7]" aria-hidden />
           {value ? (
             <span className="min-w-0 flex-1 truncate font-semibold text-[#1d2433] dark:text-[#ece6d6]">

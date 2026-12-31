@@ -295,6 +295,9 @@ carryOver("mapView", () => lastView);
  *  left then simply plays it again. */
 let introOver = lastView !== null;
 keepViewOnLeave(() => (introOver ? lastView : null));
+/** The last pick flown to. Module-level too: a rebuilt map gets the same
+ *  `focusStation` again, and must stay where the visitor went since. */
+let flownTo: MetroMapProps["focusStation"] = null;
 
 // Straight above where the intro ends, so the flight is one smooth zoom in.
 // Started elsewhere, flyTo arcs out and back to cover the distance, which on
@@ -737,7 +740,9 @@ export function MetroMap({
 
   useEffect(() => {
     const map = mapRef.current?.getMap();
-    if (!map || !mapReady || !focusStation) return;
+    if (!map || !mapReady || !focusStation || focusStation === flownTo) return;
+    flownTo = focusStation;
+    introOver = true;
     compassRef.current?.release();
     const { longitude, latitude } = focusStation.station;
     const view = { center: [longitude, latitude] as [number, number], zoom: Math.max(map.getZoom(), 15.2), pitch: 50, offset: [leftInsetRef.current / 2, 0] as [number, number] };
@@ -804,6 +809,8 @@ export function MetroMap({
         // buildings and layers, and showed only the start and then the end.
         // The timeout keeps the intro coming if "idle" is slow to fire.
         onIdleOrAfter(map, 2500, () => {
+          // A station picked in the meantime: stay there.
+          if (introOver) return;
           map.flyTo({ ...INTRO_END, duration: 3200, essential: true });
           map.once("moveend", () => {
             introOver = true;

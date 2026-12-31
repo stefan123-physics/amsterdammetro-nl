@@ -479,7 +479,8 @@ export default function TravelInfoPage({ stations, lines, trains, status, theme,
                 onShare={share}
                 onShowOnMap={() => onShowOnMap(station)}
                 onPlanFrom={() => {
-                  setFromName(station.name);
+                  // A choice, also of the station the page filled in itself.
+                  setFrom(station);
                   setTab("plannen");
                   document.getElementById("reisplanner")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}

@@ -20,6 +20,11 @@
         "nl": "Metro 50, 51 en 53 rijden op 1 januari weer vanaf 07.00 uur. Op nieuwjaarsdag geldt de zondagdienstregeling. Kijk voor vertrek in de reisplanner van GVB.",
         "en": "Lines 50, 51 and 53 run again from 07:00 on 1 January. New Year's Day follows the Sunday timetable. Check GVB's journey planner before you leave."
       },
+      "gvb_words": [
+        ["oudejaar", "oud en nieuw", "nieuwjaar", "31 december"],
+        ["20.00", "20:00"],
+        ["01.30", "01:30"]
+      ],
       "effect": "MODIFIED_SERVICE",
       "source_url": "https://gvb.nl/feestdagen",
       "added": "2026-12-31"
@@ -39,6 +44,11 @@
         "en": "Amstelstation is closed on New Year's night. Line 54 does not stop there then."
       },
       "description": null,
+      "gvb_words": [
+        ["oudejaar", "oud en nieuw", "nieuwjaar", "1 januari"],
+        ["amstelstation"],
+        ["gesloten", "stopt niet", "stopt er niet"]
+      ],
       "effect": "NO_SERVICE",
       "source_url": "https://gvb.nl/feestdagen",
       "added": "2026-12-31"

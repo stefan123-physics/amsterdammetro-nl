@@ -323,7 +323,13 @@ function PickerSheet({ label, onClose, children }: { label: string; onClose: () 
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", esc);
+    // Android's back button closes the list, not the page behind it, in
+    // browsers that have this (Chrome, Samsung Internet; not Safari).
+    const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
+    const back = Watcher && new Watcher();
+    if (back) back.onclose = onClose;
     return () => {
+      back?.destroy();
       vv?.removeEventListener("resize", fit);
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", esc);

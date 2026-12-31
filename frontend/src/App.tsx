@@ -448,10 +448,14 @@ export default function App() {
               alerts={alerts}
               onClose={(station) => {
                 closeTravel();
-                // Land on the station the visitor chose on the page, without
-                // opening its departures card ("Op kaart" does that). No
-                // station chosen: the map stays as it was, following included.
-                if (station) flyToStation(station);
+                // Only looked around: the map stays as it was, following
+                // and an open card included.
+                if (!station || station.name === selectedStation?.name) return;
+                // Land on the station the visitor chose on the page. An open
+                // card comes along, or it would still show the station from
+                // before; with none open, none opens ("Op kaart" does that).
+                if (selectedStation) setSelectedStation(station);
+                flyToStation(station);
               }}
               onShowOnMap={(station) => {
                 closeTravel();

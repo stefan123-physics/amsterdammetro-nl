@@ -4,6 +4,7 @@ import { AnimatedTrain, Line, ServiceAlert, Station, Status } from "../types";
 import { AlertIcon } from "./AlertIcon";
 import { AlertList } from "./AlertList";
 import { MapStyle } from "../theme";
+import { StationPicker } from "./StationPicker";
 import { StyleSwitcher } from "./StyleSwitcher";
 import { QualitySwitch } from "./QualitySwitch";
 import type { Quality } from "../quality";
@@ -11,11 +12,9 @@ import { locale, useLang, useT } from "../i18n";
 import { LanguageToggle } from "./LanguageToggle";
 import { pagePath } from "../i18n/paths";
 import { Place } from "./Place";
-import { stepFree } from "../data/accessibility";
-import { displayName } from "../data/network";
 import { SocialIcons } from "./SocialIcons";
 import { Credits } from "./Credits";
-import { NO_TRANSLATE, Num } from "./Num";
+import { Num } from "./Num";
 import { LineBadge } from "./LineBadge";
 import { LineEye } from "./LineEye";
 
@@ -107,36 +106,7 @@ export function Sidebar({
         <ChevronRight size={16} className="shrink-0 opacity-80" aria-hidden />
       </a>
 
-      {/* The way to a station without pointing at the map: a native select
-          works with any keyboard and screen reader, on every device. */}
-      {stations.length > 0 && (
-        <label className="mb-4 block">
-          <span className="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">{txt.pickStation}</span>
-          <select
-            id="station-picker"
-            value=""
-            onChange={(e) => {
-              const s = stations.find((x) => x.name === e.target.value);
-              if (s) onPickStation?.(s);
-            }}
-            className="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 sm:min-h-9"
-          >
-            <option value="" disabled>
-              {txt.pickStationPrompt}
-            </option>
-            {[...stations]
-              .sort((a, b) => displayName(a.name).localeCompare(displayName(b.name), "nl"))
-              .map((s) => (
-                // Station names and line numbers stay as on the signs.
-                <option key={s.name} value={s.name} {...NO_TRANSLATE}>
-                  {/* Options hold text only, so the mark is the character;
-                      screen readers say "wheelchair symbol". */}
-                  {displayName(s.name)}{stepFree(s.name) === "yes" ? " ♿" : ""} ({s.lines.join(", ")})
-                </option>
-              ))}
-          </select>
-        </label>
-      )}
+      {stations.length > 0 && <StationPicker stations={stations} colorOf={colorOf} onPick={(s) => onPickStation?.(s)} />}
 
       <div className="mb-4">
         <StyleSwitcher value={mapStyle} onChange={onMapStyleChange} />

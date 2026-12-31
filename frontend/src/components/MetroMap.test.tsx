@@ -1,7 +1,8 @@
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { forwardRef, useEffect, useImperativeHandle } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAP_STYLES } from "../theme";
+import type { AnimatedTrain } from "../types";
 import { BUILDINGS_FALLBACK_MS, MetroMap } from "./MetroMap";
 import { BUSINESS_LAYERS } from "../mapPois";
 
@@ -83,6 +84,8 @@ let map: ReturnType<typeof fakeMap>;
 
 vi.mock("../webgl", () => ({ getWebGLStatus: () => ({ ok: true }) }));
 vi.mock("@deck.gl/mapbox", () => ({ MapboxOverlay: class { setProps() {} } }));
+/** The deck.gl layers last drawn, to hover and click as deck.gl would. */
+let drawn: { id: string; props: Record<string, any> }[] = [];
 vi.mock("react-map-gl/maplibre", () => ({
   // Hands MetroMap the fake map, then reports it loaded, as react-map-gl does.
   Map: forwardRef(function FakeMap(props: { onLoad?: () => void; children?: React.ReactNode }, ref) {
@@ -90,7 +93,7 @@ vi.mock("react-map-gl/maplibre", () => ({
     useEffect(() => props.onLoad?.(), []);
     return <div>{props.children}</div>;
   }),
-  useControl: () => ({ setProps() {} }),
+  useControl: () => ({ setProps: (p: { layers: typeof drawn }) => void (drawn = p.layers) }),
   NavigationControl: () => null,
 }));
 
@@ -198,5 +201,52 @@ describe("MetroMap road numbers", () => {
     map.layers.set("highway_ref", { layout: { visibility: "visible" } }); // the new style's own
     act(() => map.fire("style.load"));
     expect(shown("highway_ref")).toBe(false);
+  });
+});
+
+describe("MetroMap followed train", () => {
+  const train = (id: string, headsign: string): AnimatedTrain => ({
+    id, line: "51", latitude: 52.39, longitude: 4.85, bearing: 0, distance_m: 0, speed_m_s: 0, shape_id: "s",
+    headsign, delay_s: 0, status: "moving", prev_station: "Isolatorweg", next_station: "Station Sloterdijk",
+    next_arrival_ts: undefined, prev_departure_ts: undefined, stops_remaining: 5, final_arrival_ts: undefined, realtime: true, fetchedAt: Date.now(),
+  });
+  const a = train("a", "Eindpunt A");
+  const b = train("b", "Eindpunt B");
+  const show = (followedTrainId: string | null, onStopFollow = vi.fn(), visibleLines = ["51"], paused = true) => {
+    const ui = (id: string | null) => (
+      <MetroMap
+        lines={[]} stations={[]} trains={[a, b]} shapes={{}} visibleLines={visibleLines} theme="dark"
+        styleUrl={MAP_STYLES.dark.styleUrl} backdropColor="#000" followedTrainId={id}
+        onStationHover={() => {}} onTrainClick={() => {}} onStationClick={() => {}} onStopFollow={onStopFollow}
+        paused={paused} quality="lite"
+      />
+    );
+    const { rerender } = render(ui(followedTrainId));
+    return { onStopFollow, follow: (id: string | null) => rerender(ui(id)) };
+  };
+  const hoverTrain = (t: AnimatedTrain) =>
+    act(() => drawn.find((l) => l.id === "train-body")!.props.onHover({ object: { train: t }, x: 0, y: 0 }));
+
+  it("without following, hovering a train shows its card, with no close button", () => {
+    show(null);
+    hoverTrain(b);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Eindpunt B");
+    expect(screen.queryByRole("button", { name: "Stop met volgen" })).toBeNull();
+  });
+
+  it("keeps the followed train's card and its close button while another train is hovered", () => {
+    const { onStopFollow, follow } = show("a");
+    hoverTrain(b);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Eindpunt A");
+    screen.getByRole("button", { name: "Stop met volgen" }).click();
+    expect(onStopFollow).toHaveBeenCalledOnce();
+    follow("b"); // clicking the other train switches
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Eindpunt B");
+  });
+
+  it("stops following when the train's line is switched off", () => {
+    const { onStopFollow } = show("a", vi.fn(), [], false);
+    act(() => vi.advanceTimersByTime(800));
+    expect(onStopFollow).toHaveBeenCalled();
   });
 });

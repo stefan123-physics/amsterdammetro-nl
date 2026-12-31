@@ -159,6 +159,7 @@ export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs
         <button
           type="button"
           onClick={onClose}
+          title={txt.stopFollowTitle}
           aria-label={txt.stopFollow}
           className="pointer-events-auto absolute -right-1 -top-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-500 active:bg-gray-200 dark:text-gray-400 dark:active:bg-gray-800"
         >

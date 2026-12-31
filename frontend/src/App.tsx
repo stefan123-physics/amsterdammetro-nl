@@ -6,14 +6,13 @@ import { strings, useLang, useT } from "./i18n";
 import { pagePath } from "./i18n/paths";
 import { setPageMeta } from "./seo/site";
 import { stationSlug } from "./data/network";
-import { NO_HOVER } from "./components/hover";
 import { type Quality, startQuality, useQualityPref } from "./quality";
 import { carried, carryOver } from "./i18n/translated";
 import { Sidebar } from "./components/Sidebar";
 import { LiveBadge } from "./components/LiveBadge";
 import { EnglishHint } from "./components/EnglishHint";
 import { DepartureBoard } from "./components/DepartureBoard";
-import { FollowChip } from "./components/FollowChip";
+import { FollowAnnouncer } from "./components/FollowAnnouncer";
 import { fetchLines, fetchShapes, fetchStations } from "./api";
 import { AnimatedTrain, Line, ShapeGeom, Station, Status } from "./types";
 import { MAP_STYLES, useMapStyle, useThemeToggle } from "./theme";
@@ -344,7 +343,7 @@ export default function App() {
             station={selectedStation}
             lines={lines}
             alerts={alerts}
-            followable={new Set(trains.map((t) => t.id))}
+            followable={new Set(trains.filter((t) => visibleLines.includes(t.line)).map((t) => t.id))}
             live={status?.is_live !== false}
             onFollow={(id) => {
               setFollowedTrainId(id);
@@ -354,21 +353,7 @@ export default function App() {
             onMore={openTravelForSelection}
           />
         )}
-        {/* Phones: the followed train's card already has ✕ and sits near
-            the top-centre, so this chip would only peek out behind it.
-            Desktop keeps the chip at the top; the card is pinned to the train. */}
-        {followedTrainId &&
-          !NO_HOVER &&
-          (() => {
-            const train = trains.find((t) => t.id === followedTrainId);
-            return train ? (
-              <FollowChip
-                train={train}
-                lines={lines}
-                onStop={() => setFollowedTrainId(null)}
-              />
-            ) : null;
-          })()}
+        <FollowAnnouncer train={trains.find((t) => t.id === followedTrainId)} />
       </main>
       {showTravel && (
         <ChunkErrorBoundary onClose={closeTravel}>

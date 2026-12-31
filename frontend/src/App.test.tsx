@@ -7,7 +7,6 @@ import type { Station } from "./types";
 // The camera rules live in App; the map, sidebar, data and travel page are
 // stand-ins that expose just the props and callbacks those rules run through.
 let mapProps: Record<string, any> = {};
-vi.mock("./components/hover", () => ({ NO_HOVER: false }));
 vi.mock("./components/MetroMap", () => ({
   MetroMap: (props: Record<string, any>) => {
     mapProps = props;
@@ -23,8 +22,13 @@ vi.mock("./components/Sidebar", () => ({
 }));
 vi.mock("./components/LiveBadge", () => ({ LiveBadge: () => null }));
 vi.mock("./components/DepartureBoard", () => ({ DepartureBoard: () => null }));
-vi.mock("./components/FollowChip", () => ({ FollowChip: () => null }));
-vi.mock("./stream", () => ({ streamWhileVisible: () => () => {} }));
+const stream = vi.hoisted(() => ({ push: (_: any) => {} }));
+vi.mock("./stream", () => ({
+  streamWhileVisible: (onSnapshot: (s: any) => void) => {
+    stream.push = onSnapshot;
+    return () => {};
+  },
+}));
 vi.mock("./api", () => ({
   fetchLines: vi.fn().mockResolvedValue([]),
   fetchStations: vi.fn(async () => STATIONS),
@@ -105,6 +109,21 @@ describe("camera: the latest explicit choice wins", () => {
     act(() => mapProps.onTrainClick({ id: "52-zuid" }));
     expect(mapProps.followedTrainId).toBe("52-zuid");
     expect(mapProps).not.toHaveProperty("showFollowedCard");
+  });
+});
+
+describe("following is announced to screen readers", () => {
+  it("in a live region that is there before its text, and empties when following stops", async () => {
+    render(<App />);
+    await waitFor(() => expect(mapProps.stations?.length).toBeGreaterThan(0));
+    act(() => stream.push({ trains: [{ id: "51-cs", line: "51", headsign: "Amsterdam, Centraal Station" }], status: null, asOf: 0 }));
+    const regions = screen.getAllByRole("status");
+    act(() => mapProps.onTrainClick({ id: "51-cs" }));
+    const region = screen.getByText("Je volgt metro 51 naar CS");
+    expect(regions).toContain(region);
+    expect(region).toHaveClass("sr-only");
+    act(() => mapProps.onStopFollow());
+    expect(region).toBeEmptyDOMElement();
   });
 });
 

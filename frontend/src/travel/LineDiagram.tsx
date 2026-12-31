@@ -57,7 +57,7 @@ export function LineDiagram({ network, lineId, onLine, trains, stations, colorOf
               type="button"
               aria-pressed={l.id === line?.id}
               onClick={() => onLine(l.id)}
-              className={`flex min-h-6 items-center rounded transition ${l.id === line?.id ? "ring-2 ring-[#1f3a68] ring-offset-1 dark:ring-[#c8a951] dark:ring-offset-[#111727]" : "opacity-60 hover:opacity-100"}`}
+              className={`flex min-h-6 items-center rounded transition ${l.id === line?.id ? "ring-2 ring-[#1f3a68] ring-offset-1 dark:ring-[#c8a951] dark:ring-offset-[#111727]" : ""}`}
             >
               <LineBadge id={l.id} color={l.color} />
             </button>
@@ -160,7 +160,7 @@ export function LineDiagram({ network, lineId, onLine, trains, stations, colorOf
                 color={line.color}
                 forward={forward}
                 delayS={train.delay_s}
-                srText={train.delay_s >= 60 ? txt.minutesLate(Math.round(train.delay_s / 60)) : txt.onTime}
+                srText={`${train.status === "dwelling" ? txt.standsAt : txt.runsPast} ${formatPlaceName(train.prev_station ?? "")}, ${txt.towards} ${formatPlaceName((forward ? dirA : dirB)?.headsign ?? train.headsign ?? "")}, ${train.delay_s >= 60 ? txt.minutesLate(Math.round(train.delay_s / 60)) : txt.onTime}`}
                 title={`${train.status === "dwelling" ? txt.standsAt : txt.runsPast} ${formatPlaceName(train.prev_station ?? "")}`}
                 // Phones: narrower chip columns, so station names keep their room.
                 className={`absolute z-[2] w-[2.25rem] -translate-y-1/2 shadow-sm transition-[top] duration-1000 ease-linear sm:w-[4.5rem] ${

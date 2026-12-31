@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { PRIVACY_POLICY_VERSION, SITE_OPERATOR } from "../legal/site";
 import { useLang, useT } from "../i18n";
@@ -10,11 +11,17 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
   const txt = useT();
   const lang = useLang();
   const o = SITE_OPERATOR;
+  // The map behind is inert, so focus starts here: screen readers begin
+  // reading the policy, and Tab stays in it.
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => dialog.current?.focus({ preventScroll: true }), []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/60 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm sm:p-8">
-      <article
-        className="relative my-2 w-full max-w-2xl rounded-xl border border-gray-200 bg-white p-4 text-sm leading-relaxed text-gray-800 shadow-xl dark:border-gray-800 dark:bg-gray-950 dark:text-gray-200 sm:my-4 sm:p-8"
+      <div
+        ref={dialog}
+        tabIndex={-1}
+        className="relative outline-none my-2 w-full max-w-2xl rounded-xl border border-gray-200 bg-white p-4 text-sm leading-relaxed text-gray-800 shadow-xl dark:border-gray-800 dark:bg-gray-950 dark:text-gray-200 sm:my-4 sm:p-8"
         role="dialog"
         aria-labelledby="privacy-title"
         aria-modal="true"
@@ -35,7 +42,7 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
           <h1 id="privacy-title" className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
             {txt.appName}
           </h1>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          <p lang="nl" className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             Laatst bijgewerkt: {PRIVACY_POLICY_VERSION} ·{" "}
             <a
               href={o.appUrl}
@@ -61,7 +68,8 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
           )}
         </header>
 
-        <div className="space-y-5 text-[13px]">
+        {/* Dutch in either language: say so, or an English voice reads it. */}
+        <div lang="nl" className="space-y-5 text-[13px]">
           <section>
             <h2 className="mb-2 font-semibold text-gray-900 dark:text-white">1. Wie wij zijn</h2>
             <p>
@@ -373,7 +381,7 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
             {txt.backToMap}
           </button>
         </footer>
-      </article>
+      </div>
     </div>
   );
 }

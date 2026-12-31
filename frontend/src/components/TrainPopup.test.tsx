@@ -74,9 +74,9 @@ describe("TrainPopup close button", () => {
   it("is only there for a followed train, and stops following", async () => {
     const onClose = vi.fn();
     const { rerender } = render(<TrainPopup train={train({})} color="#E6194B" x={300} y={300} containerWidth={800} nowMs={NOW} />);
-    expect(screen.queryByRole("button", { name: "Stop met volgen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Stop met volgen (Esc)" })).toBeNull();
     rerender(<TrainPopup train={train({})} color="#E6194B" x={300} y={300} containerWidth={800} nowMs={NOW} onClose={onClose} />);
-    await userEvent.click(screen.getByRole("button", { name: "Stop met volgen" }));
+    await userEvent.click(screen.getByRole("button", { name: "Stop met volgen (Esc)" }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

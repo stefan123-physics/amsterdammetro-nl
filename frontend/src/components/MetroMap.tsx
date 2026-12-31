@@ -22,6 +22,7 @@ import { angleForBearing, GLOW_ICON_MAPPING, glowSpriteUrl } from "../glow";
 import { MAP_STYLES, MAP_THEME, Theme } from "../theme";
 import { ChurchMarkers } from "./ChurchMarkers";
 import { TrainPopup } from "./TrainPopup";
+import { focusFirst, MAP } from "../focus";
 import { getWebGLStatus } from "../webgl";
 import { type Quality, tooSlow } from "../quality";
 import { onIdleOrAfter } from "../mapIdle";
@@ -1464,7 +1465,15 @@ export function MetroMap({
           y={popupScreen.y}
           containerWidth={map?.getContainer().clientWidth ?? 0}
           nowMs={nowMs}
-          onClose={popupTrain.id === followedTrainId ? onStopFollow : undefined}
+          onClose={
+            popupTrain.id === followedTrainId
+              ? () => {
+                  onStopFollow();
+                  // The button goes with the card; keep keyboard focus on the map.
+                  focusFirst(MAP);
+                }
+              : undefined
+          }
         />
       )}
       <div

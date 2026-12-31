@@ -25,17 +25,17 @@ const index = (
 describe("language", () => {
   it("toggles, remembers the choice and marks the document", async () => {
     render(<LanguageToggle />);
-    await userEvent.click(screen.getByRole("link", { name: "Switch to English" }));
+    await userEvent.click(screen.getByRole("link", { name: "EN – Switch to English" }));
     expect(getLang()).toBe("en");
     expect(localStorage.getItem("metro-lang")).toBe("en");
     expect(document.documentElement.lang).toBe("en");
-    expect(screen.getByRole("link", { name: "Wissel naar Nederlands" })).toHaveTextContent("NL");
+    expect(screen.getByRole("link", { name: "NL – Wissel naar Nederlands" })).toHaveTextContent("NL");
   });
 
   it("keeps the station when a station page switches language", async () => {
     window.history.replaceState(null, "", "/reisinfo/zuid?lijn=52");
     render(<LanguageToggle />);
-    const toggle = screen.getByRole("link", { name: "Switch to English" });
+    const toggle = screen.getByRole("link", { name: "EN – Switch to English" });
     expect(toggle).toHaveAttribute("href", "/en/reisinfo/zuid/");
     await userEvent.click(toggle);
     expect(window.location.pathname).toBe("/en/reisinfo/zuid/");
@@ -46,12 +46,12 @@ describe("language", () => {
   it("is a link to this page in the other language, and moves the address bar there", async () => {
     window.history.replaceState(null, "", "/reisinfo?station=Noord#x");
     render(<LanguageToggle />);
-    const toggle = screen.getByRole("link", { name: "Switch to English" });
+    const toggle = screen.getByRole("link", { name: "EN – Switch to English" });
     expect(toggle).toHaveAttribute("href", "/en/reisinfo");
     expect(toggle).toHaveAttribute("hreflang", "en");
     await userEvent.click(toggle);
     expect(window.location.pathname + window.location.search + window.location.hash).toBe("/en/reisinfo?station=Noord#x");
-    expect(screen.getByRole("link", { name: "Wissel naar Nederlands" })).toHaveAttribute("href", "/reisinfo");
+    expect(screen.getByRole("link", { name: "NL – Wissel naar Nederlands" })).toHaveAttribute("href", "/reisinfo");
     setLang("nl", { persist: false });
     expect(window.location.pathname).toBe("/reisinfo");
   });
@@ -59,7 +59,7 @@ describe("language", () => {
   it("re-renders the travel page's strings", async () => {
     render(<><LanguageToggle />{index}</>);
     expect(screen.getByText("Dichtstbijzijnde station")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("link", { name: "Switch to English" }));
+    await userEvent.click(screen.getByRole("link", { name: "EN – Switch to English" }));
     expect(screen.getByText("Nearest station")).toBeInTheDocument();
     expect(screen.getByText("All stations A–Z")).toBeInTheDocument();
   });

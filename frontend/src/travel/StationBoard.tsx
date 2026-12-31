@@ -261,14 +261,13 @@ export function StationBoard(props: StationBoardProps) {
         {station.lines.length > 1 && (
           <div className="flex items-center gap-1" role="group" aria-label={txt.filterByLine}>
             {station.lines.map((l) => {
-              const on = lineFilter.length === 0 || lineFilter.includes(l);
               return (
                 <button
                   key={l}
                   type="button"
                   aria-pressed={lineFilter.includes(l)}
                   onClick={() => toggleLine(l)}
-                  className={`flex min-h-6 items-center rounded transition ${on ? "" : "opacity-35 grayscale"}`}
+                  className={`flex min-h-6 items-center rounded transition ${lineFilter.includes(l) ? "ring-2 ring-[#1f3a68] ring-offset-1 dark:ring-[#c8a951] dark:ring-offset-[#111727]" : ""}`}
                   title={txt.onlyLine(l)}
                 >
                   <LineBadge id={l} color={colorOf(l)} />
@@ -496,14 +495,17 @@ function DepartureRow({
   const u = urgency(d.departure_ts, nowMs);
   const reachable = walkMin === 0 || catchable(d.departure_ts, nowMs, walkMin);
   const late = d.departure_ts - d.scheduled_ts >= 60;
+  // Cancelled or out of reach on foot: grey text, not a faded row, which
+  // took everything on it below readable contrast.
+  const muted = d.cancelled || !reachable;
   return (
     <li
       className={`grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 px-2.5 py-1.5 text-sm ${
-        d.cancelled || !reachable ? "opacity-55" : ""
+        muted ? "bg-black/[0.04] dark:bg-white/[0.04]" : ""
       }`}
     >
       <span className="flex flex-col leading-tight tabular-nums">
-        <span className={`font-semibold ${d.cancelled ? "line-through" : ""}`}><Num>{clock(d.departure_ts)}</Num></span>
+        <span className={`${muted ? "text-[#6b6455] dark:text-[#8b93a7]" : "font-semibold"} ${d.cancelled ? "line-through" : ""}`}><Num>{clock(d.departure_ts)}</Num></span>
         {late && !d.cancelled && <span className="text-[11px] text-[#6b6455] dark:text-[#8b93a7] line-through"><Num>{clock(d.scheduled_ts)}</Num></span>}
       </span>
       <span className="flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-[#4a4436] dark:text-[#b9bfcc]">
@@ -545,7 +547,7 @@ function DepartureRow({
       </span>
       <span
         className={`text-right tabular-nums ${
-          d.cancelled
+          muted
             ? "font-semibold text-[#6b6455] dark:text-[#8b93a7]"
             : d.realtime
               ? `font-semibold ${URGENCY_CLASS[u]}`

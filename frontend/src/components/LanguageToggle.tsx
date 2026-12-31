@@ -11,6 +11,8 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
   const lang = useLang();
   const txt = useT();
   const other = lang === "nl" ? "en" : "nl";
+  // Starts with the letters on the button, for people who speak its name.
+  const label = `${other.toUpperCase()} – ${txt.languageSwitch}`;
   return (
     <a
       href={localizedPath(window.location.pathname, other)}
@@ -20,8 +22,8 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
         e.preventDefault();
         switchLang(other);
       }}
-      title={txt.languageSwitch}
-      aria-label={txt.languageSwitch}
+      title={label}
+      aria-label={label}
       lang={other}
       // A language code, not a word: a translator must leave "EN" alone.
       translate="no"

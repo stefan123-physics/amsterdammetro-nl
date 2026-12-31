@@ -13,6 +13,7 @@ import { LiveBadge } from "./components/LiveBadge";
 import { EnglishHint } from "./components/EnglishHint";
 import { DepartureBoard } from "./components/DepartureBoard";
 import { FollowAnnouncer } from "./components/FollowAnnouncer";
+import { BOARD, focusFirst, MAP, MENU_BUTTON, TRAIN_CARD } from "./focus";
 import { fetchLines, fetchShapes, fetchStations } from "./api";
 import { AnimatedTrain, Line, ShapeGeom, Station, Status } from "./types";
 import { MAP_STYLES, useMapStyle, useThemeToggle } from "./theme";
@@ -95,9 +96,19 @@ export default function App() {
     setFollowedTrainId(null);
     setFocusStation({ station, nonce: Date.now() });
   };
+  // Keyboard and screen readers: when the thing with focus goes away (a card
+  // closes, the menu slides off), the browser drops focus to the top of the
+  // page. Handlers name where it goes next; the effect moves it there once
+  // that is on screen.
+  const focusNext = useRef<string | null>(null);
   // Open again after a language switch reloaded a translated page.
   const [sidebarOpen, openSidebar, closeSidebar] = useSidebarOpen(carried<boolean>("sidebarOpen") ?? false);
   useEffect(() => carryOver("sidebarOpen", () => sidebarOpen), [sidebarOpen]);
+  useEffect(() => {
+    const want = focusNext.current;
+    focusNext.current = null;
+    if (want) focusFirst(want, MAP);
+  }, [sidebarOpen, selectedStation, followedTrainId]);
   const alerts = useAlerts();
   const txt = useT();
   const lang = useLang();
@@ -117,13 +128,29 @@ export default function App() {
   // every return (page buttons and the browser's back button alike).
   const wasTravel = useRef(showTravel);
   useEffect(() => {
-    if (wasTravel.current && !showTravel && window.matchMedia("(max-width: 47.99rem)").matches) closeSidebar();
+    if (wasTravel.current && !showTravel && window.matchMedia("(max-width: 47.99rem)").matches) {
+      focusNext.current = MENU_BUTTON;
+      closeSidebar();
+    }
     wasTravel.current = showTravel;
   }, [showTravel, closeSidebar]);
+  // Back on the map from a full-screen page: focus returns to what opened it.
+  const opener = useRef<Element | null>(null);
+  const wasPage = useRef(page);
+  useEffect(() => {
+    const back = wasPage.current !== "/" && page === "/";
+    wasPage.current = page;
+    if (!back) return;
+    if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
+    if (!opener.current || document.activeElement !== opener.current) focusFirst(MENU_BUTTON);
+    opener.current = null;
+  }, [page]);
   // Open /reisinfo on the station selected on the map, if any; otherwise the
   // page falls back to a favourite, a recent station or CS.
-  const openTravelForSelection = () =>
+  const openTravelForSelection = () => {
+    opener.current = document.activeElement;
     openTravel(selectedStation ? stationSlug(selectedStation.name) : undefined);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -135,6 +162,7 @@ export default function App() {
           closePrivacy();
           return;
         }
+        if (document.activeElement?.closest(`${BOARD}, ${TRAIN_CARD}`)) focusNext.current = MAP;
         setFollowedTrainId(null);
         setSelectedStation(null);
       }
@@ -220,7 +248,7 @@ export default function App() {
       <nav aria-label={txt.textVersion} className="contents">
       <a
         href={pagePath("/reisinfo", lang)}
-        inert={showTravel}
+        inert={showTravel || showPrivacy}
         onClick={(e) => {
           e.preventDefault();
           openTravelForSelection();
@@ -241,7 +269,7 @@ export default function App() {
           uses their live trains) but must not be reachable by Tab or a screen reader.
           Neither may a closed sidebar: it is off-screen, and focus would vanish into it. */}
       <div
-        inert={showTravel || !sidebarOpen}
+        inert={showTravel || showPrivacy || !sidebarOpen}
         className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-env(safe-area-inset-left)-env(safe-area-inset-right)))] max-w-[min(18rem,100vw)] overflow-hidden transition-transform duration-300 ease-in-out md:static md:z-auto md:max-w-none md:shrink-0 md:overflow-hidden md:transition-[width] md:duration-300 md:ease-in-out ${
           sidebarOpen
             ? "translate-x-0 md:w-72"
@@ -259,23 +287,36 @@ export default function App() {
           mapStyle={mapStyle}
           onMapStyleChange={setMapStyle}
           quality={quality}
-          onOpenPrivacy={openPrivacy}
+          onOpenPrivacy={() => {
+            opener.current = document.activeElement;
+            openPrivacy();
+          }}
           onOpenTravel={openTravelForSelection}
-          onClose={closeSidebar}
+          onClose={() => {
+            focusNext.current = MENU_BUTTON;
+            closeSidebar();
+          }}
           alerts={alerts}
           stations={stations}
           onPickStation={(s) => {
             setSelectedStation(s);
             flyToStation(s);
             // Phones: the drawer covers the map and the departure card.
-            if (window.matchMedia("(max-width: 47.99rem)").matches) closeSidebar();
+            if (window.matchMedia("(max-width: 47.99rem)").matches) {
+              focusNext.current = `${BOARD} h2`;
+              closeSidebar();
+            }
           }}
         />
       </div>
-      <main inert={showTravel} className="relative min-h-0 min-w-0 flex-1">
+      <main inert={showTravel || showPrivacy} className="relative min-h-0 min-w-0 flex-1">
         <button
+          id="menu-button"
           type="button"
-          onClick={openSidebar}
+          onClick={() => {
+            focusNext.current = "#menu-hide";
+            openSidebar();
+          }}
           title={txt.menu}
           aria-label={txt.menu}
           aria-hidden={sidebarOpen}
@@ -346,10 +387,14 @@ export default function App() {
             followable={new Set(trains.filter((t) => visibleLines.includes(t.line)).map((t) => t.id))}
             live={status?.is_live !== false}
             onFollow={(id) => {
+              focusNext.current = `${TRAIN_CARD} button`;
               setFollowedTrainId(id);
               setSelectedStation(null);
             }}
-            onClose={() => setSelectedStation(null)}
+            onClose={() => {
+              focusNext.current = sidebarOpen ? "#station-picker" : MAP;
+              setSelectedStation(null);
+            }}
             onMore={openTravelForSelection}
           />
         )}

@@ -125,7 +125,7 @@ export function StationIndex(p: StationIndexProps) {
           {txt.all}
         </button>
         {p.lineIds.map((l) => (
-          <button key={l} type="button" onClick={() => setLine(line === l ? null : l)} aria-pressed={line === l} className={`flex min-h-6 items-center ${line && line !== l ? "opacity-40" : ""}`}>
+          <button key={l} type="button" onClick={() => setLine(line === l ? null : l)} aria-pressed={line === l} className={`flex min-h-6 items-center rounded ${line === l ? "ring-2 ring-[#1f3a68] ring-offset-1 dark:ring-[#c8a951] dark:ring-offset-[#111727]" : ""}`}>
             <LineBadge id={l} color={p.colorOf(l)} />
           </button>
         ))}

@@ -114,8 +114,12 @@ function init() {
     en: "Page not found — Amsterdam Metro Live",
   };
   const SWITCH: Record<Lang, { code: string; label: string }> = {
-    nl: { code: "EN", label: "Switch to English" },
-    en: { code: "NL", label: "Wissel naar Nederlands" },
+    nl: { code: "EN", label: "EN – Switch to English" },
+    en: { code: "NL", label: "NL – Wissel naar Nederlands" },
+  };
+  const STAGE: Record<Lang, string> = {
+    nl: "Een S1/S2-metro aan het eind van het spoor",
+    en: "An S1/S2 metro at the end of the track",
   };
   let lang = langOfPath(path);
 
@@ -166,6 +170,8 @@ function init() {
     root.classList.toggle("lang-en", l === "en");
     root.lang = l;
     document.title = TITLE[l];
+    // Built with both languages, for a visit without JavaScript.
+    $("[data-stage]")?.setAttribute("aria-label", STAGE[l]);
     if (toggle) {
       toggle.textContent = SWITCH[l].code;
       toggle.setAttribute("aria-label", SWITCH[l].label);

@@ -1,3 +1,4 @@
+import { useTravelT } from "./strings";
 import { amsterdamTime, clock } from "./time";
 
 const TICKS = Array.from({ length: 60 }, (_, i) => i);
@@ -15,9 +16,10 @@ export function handAngles(ms: number): { hour: number; minute: number; second: 
  *  than CSS transforms (whose origin on SVG elements varies), and they jump
  *  without a transition, which would otherwise spin backwards at 59 -> 0. */
 export function StationClock({ nowMs, className = "" }: { nowMs: number; className?: string }) {
+  const txt = useTravelT();
   const a = handAngles(nowMs);
   return (
-    <svg viewBox="0 0 100 100" role="img" aria-label={`Klok, ${clock(nowMs / 1000)} Amsterdamse tijd`} className={className}>
+    <svg viewBox="0 0 100 100" role="img" aria-label={txt.clockLabel(clock(nowMs / 1000))} className={className}>
       <circle cx="50" cy="50" r="48" className="fill-white stroke-[#1d2433] dark:fill-[#f3eee2] dark:stroke-[#c8a951]" strokeWidth="3" />
       {TICKS.map((i) => (
         <line

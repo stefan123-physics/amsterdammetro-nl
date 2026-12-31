@@ -1,0 +1,94 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it, vi } from "vitest";
+import { STATIONS } from "./test/fixtures";
+
+// Focus must never fall to the top of the page when a button, card or menu
+// that had it goes away. The map is a stand-in with its canvas and card.
+let mapProps: Record<string, any> = {};
+vi.mock("./components/MetroMap", () => ({
+  MetroMap: (props: Record<string, any>) => {
+    mapProps = props;
+    return (
+      <div>
+        <canvas className="maplibregl-canvas" tabIndex={0} data-testid="canvas" />
+        {props.followedTrainId && <div data-train-card=""><button type="button">Kaart sluiten</button></div>}
+      </div>
+    );
+  },
+}));
+vi.mock("./stream", () => ({ streamWhileVisible: () => () => {} }));
+vi.mock("./api", () => ({
+  SlowDown: class extends Error {},
+  fetchLines: vi.fn().mockResolvedValue([{ id: "52", name: "Noord - Zuid", color: "#4363D8" }]),
+  fetchStations: vi.fn(async () => STATIONS),
+  fetchShapes: vi.fn().mockResolvedValue({}),
+  fetchDepartures: vi.fn().mockResolvedValue([]),
+  fetchAlerts: vi.fn().mockResolvedValue([]),
+}));
+
+import App from "./App";
+
+let phone = false;
+beforeEach(() => {
+  phone = false;
+  mapProps = {};
+  window.history.replaceState({}, "", "/");
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: phone && q.includes("max-width"), media: q, addEventListener() {}, removeEventListener() {} }));
+});
+
+async function show() {
+  render(<App />);
+  await waitFor(() => expect(mapProps.stations?.length).toBeGreaterThan(0));
+}
+const hideButton = () => screen.getByRole("button", { name: "Menu verbergen" });
+
+it("the menu takes focus when it opens and gives it back when it closes", async () => {
+  await show();
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  expect(hideButton()).toHaveFocus();
+  await userEvent.click(hideButton());
+  expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus();
+});
+
+it("picking a station on a phone moves focus to its card; closing the card, to the map", async () => {
+  phone = true;
+  await show();
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Station kiezen" }), "Amsterdam, Noord");
+  expect(screen.getByRole("heading", { name: "Noord" })).toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Vertrektijden sluiten" }));
+  expect(screen.getByTestId("canvas")).toHaveFocus();
+});
+
+it("Escape from the train card moves focus to the map", async () => {
+  await show();
+  act(() => mapProps.onTrainClick({ id: "t" }));
+  act(() => screen.getByRole("button", { name: "Kaart sluiten" }).focus());
+  await userEvent.keyboard("{Escape}");
+  expect(mapProps.followedTrainId).toBeNull();
+  expect(screen.getByTestId("canvas")).toHaveFocus();
+});
+
+it("the privacy page takes focus, shuts off the map behind it, and gives focus back", async () => {
+  await show();
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  const link = screen.getByRole("button", { name: /Privacybeleid/ });
+  await userEvent.click(link);
+  const dialog = await screen.findByRole("dialog");
+  expect(dialog).toHaveFocus();
+  expect(screen.getByTestId("canvas").closest("[inert]")).not.toBeNull();
+  await userEvent.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByTestId("canvas").closest("[inert]")).toBeNull();
+  expect(link).toHaveFocus();
+});
+
+it("the menu says which lines are shown", async () => {
+  await show();
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  const line = screen.getByRole("button", { name: /Noord - Zuid/ });
+  expect(line).toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(line);
+  expect(line).toHaveAttribute("aria-pressed", "false");
+});

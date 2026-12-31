@@ -17,6 +17,7 @@ from fastapi.sse import format_sse_event
 from . import gtfs_static, realtime, travel
 from .broadcast import DROPPED, Broadcaster
 from .config import API_DOCS, CORS_ORIGINS, GTFS_REFRESH_SECONDS
+from .corrections import CorrectionLog
 from .gtfs_static import TZ
 from .limits import ClientCounter, RateLimiter, TTLCache, client_ip, snap_up
 from .memory import rss_mb
@@ -210,9 +211,16 @@ async def keep_static_fresh() -> None:
         await asyncio.sleep(wait)
 
 
+# Filled by the regular snapshot only, so visitors' requests are never counted.
+corrections = CorrectionLog()
+
+
 def _solve_snapshot(data: StaticData, seq: int) -> Snapshot:
     now = time.time()
-    trains = data.metro.trains(realtime.state, now)
+    trains = data.metro.trains(realtime.state, now, corrections)
+    line = corrections.due(now)
+    if line:
+        logger.info(line)
     rt = realtime.state
     status = StatusOut(
         static_loaded=True,

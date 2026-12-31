@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Tuple
 
 from .config import METRO_LINES
+from .corrections import CorrectionLog
 from .gtfs_static import TZ, service_date_epoch
 from .models import Line, StationOut, TrainOut
 from .realtime import RealtimeState
@@ -38,8 +39,9 @@ CONFIRM_SKEW_S = 30
 HEADING_HOLD_S = 60
 
 
-def _align_rt_epoch(rt_epoch: float, sched_epoch: float) -> float:
-    """Snap RT absolute epochs onto the service-date schedule.
+def _align_rt_epoch(rt_epoch: float, sched_epoch: float) -> Optional[float]:
+    """Snap RT absolute epochs onto the service-date schedule, or None when the
+    time is still too far off to believe: the caller then keeps the schedule.
 
     OVapi tripUpdates often carry times from a previous service day while
     static GTFS uses today's calendar date — without correction the trip
@@ -55,7 +57,7 @@ def _align_rt_epoch(rt_epoch: float, sched_epoch: float) -> float:
     day_shift = (sched_dt.date() - rt_dt.date()).days
     aligned = (rt_dt + timedelta(days=day_shift)).timestamp() if day_shift else rt_epoch
     if abs(aligned - sched_epoch) > MAX_RT_DRIFT_S:
-        return sched_epoch
+        return None
     return aligned
 
 
@@ -431,7 +433,10 @@ class MetroData:
         out.sort(key=lambda d: d["departure_ts"])
         return out[:limit]
 
-    def trains(self, rt: RealtimeState, now: Optional[float] = None) -> List[TrainOut]:
+    def trains(self, rt: RealtimeState, now: Optional[float] = None,
+               log: Optional[CorrectionLog] = None) -> List[TrainOut]:
+        """Every train on the map now. `log` counts what was corrected; it never
+        changes the result."""
         now = now or time.time()
         out: List[TrainOut] = []
         updates = rt.live_updates()
@@ -444,8 +449,10 @@ class MetroData:
             for date in dates:
                 if not self._may_run(t, date, now, now) or rt.is_cancelled(trip_id, date):
                     continue
-                train = self._solve(trip_id, t, date, rt_trip, now, rt.vehicle_stops.get(trip_id))
+                train = self._solve(trip_id, t, date, rt_trip, now, rt.vehicle_stops.get(trip_id), log)
                 if train:
+                    if log:
+                        log.train(trip_id)
                     out.append(train)
                     break
         return out
@@ -461,6 +468,7 @@ class MetroData:
 
     def _effective_times(
         self, t: dict, date: str, rt_trip: Optional[dict],
+        log: Optional[CorrectionLog] = None, trip_id: str = "",
     ) -> List[Tuple[float, float, float, int]]:
         """Per-stop (arr, dep, dist, delay): schedule overridden by RT where
         present; a known delay propagates to later stops without updates."""
@@ -476,11 +484,17 @@ class MetroData:
             if rec:
                 delay = rec.get("delay", delay)
                 if rec.get("arr"):
-                    arr = _align_rt_epoch(rec["arr"], sched_arr)
+                    live = _align_rt_epoch(rec["arr"], sched_arr)
+                    arr = sched_arr if live is None else live
+                    if live is None and log:
+                        log.ignored(trip_id, seq, "arr")
                 else:
                     arr = sched_arr + delay
                 if rec.get("dep"):
-                    dep = _align_rt_epoch(rec["dep"], sched_dep)
+                    live = _align_rt_epoch(rec["dep"], sched_dep)
+                    dep = sched_dep if live is None else live
+                    if live is None and log:
+                        log.ignored(trip_id, seq, "dep")
                 else:
                     dep = sched_dep + delay
             else:
@@ -546,9 +560,10 @@ class MetroData:
         return est
 
     def _solve(self, trip_id: str, t: dict, date: str, rt_trip: Optional[dict],
-               now: float, seen: Optional[dict] = None) -> Optional[TrainOut]:
+               now: float, seen: Optional[dict] = None,
+               log: Optional[CorrectionLog] = None) -> Optional[TrainOut]:
         stops = t["stops"]
-        times = self._effective_times(t, date, rt_trip)
+        times = self._effective_times(t, date, rt_trip, log, trip_id)
 
         first_dep = times[0][1]
         last_arr = times[-1][0]
@@ -563,7 +578,10 @@ class MetroData:
             and -CONFIRM_SKEW_S <= now - seen["ts"] <= CONFIRM_FRESH_S
             and any(s[1] == seen["stop_id"] for s in stops)
         )
-        status, i, d, speed = self._confirm(stops, times, est, seen, now) if confirmed else est
+        placed = self._confirm(stops, times, est, seen, now) if confirmed else est
+        if log and placed != est:
+            log.corrected(trip_id, t["line"])
+        status, i, d, speed = placed
 
         shape = self.shapes[t["shape_id"]]
         lon, lat, bearing = shape.point_at(d)

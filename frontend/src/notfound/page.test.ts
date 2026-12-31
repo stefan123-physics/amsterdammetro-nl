@@ -61,3 +61,13 @@ describe("404 page: light/dark switch", () => {
     expect(page.saved()).toBe("liberty");
   });
 });
+
+describe("404 page: language", () => {
+  it("names the 3D scene in the page's language only", async () => {
+    const label = () => document.querySelector("[data-stage]")!.getAttribute("aria-label");
+    await openPage(null);
+    expect(label()).toBe("Een S1/S2-metro aan het eind van het spoor");
+    await openPage(null, "/en/nope");
+    expect(label()).toBe("An S1/S2 metro at the end of the track");
+  });
+});

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { STATIONS } from "./test/fixtures";
 import type { Station } from "./types";
+import { setQualityPref } from "./quality";
 
 // The camera rules live in App; the map, sidebar, data and travel page are
 // stand-ins that expose just the props and callbacks those rules run through.
@@ -109,6 +110,19 @@ describe("camera: the latest explicit choice wins", () => {
     act(() => mapProps.onTrainClick({ id: "52-zuid" }));
     expect(mapProps.followedTrainId).toBe("52-zuid");
     expect(mapProps).not.toHaveProperty("showFollowedCard");
+  });
+});
+
+describe("sharpness of the map", () => {
+  it("drops only when Auto finds the device slow, never for a visitor who picked Light", async () => {
+    render(<App />);
+    await waitFor(() => expect(mapProps.stations?.length).toBeGreaterThan(0));
+    expect(mapProps).toMatchObject({ lowRes: false, watchFrames: true });
+    act(() => mapProps.onSlow());
+    expect(mapProps).toMatchObject({ quality: "lite", lowRes: true, watchFrames: false });
+    act(() => setQualityPref("lite"));
+    expect(mapProps).toMatchObject({ quality: "lite", lowRes: false, watchFrames: false });
+    act(() => setQualityPref("auto"));
   });
 });
 

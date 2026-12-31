@@ -141,7 +141,7 @@ As of the last full check, **2026-10-27**, and the lift check of **2026-12-31**:
 | Weesperplein | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-01 | [NL:S:30009510](https://www.gvb.nl/reisinformatie/halte/NL:S:30009510) |
 | Wibautstraat | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-12-30 | [NL:S:30009512](https://www.gvb.nl/reisinformatie/halte/NL:S:30009512) |
 
-Keep this table in step with `accessibility.json` when a station changes.
+Keep this table in step with `accessibility.json` when a station changes. [`stepFreeDoc.test.ts`](../frontend/src/data/stepFreeDoc.test.ts) fails the build when the table, the counts above it or the newest log date differ from the data.
 
 ## Open items
 

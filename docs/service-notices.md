@@ -43,4 +43,4 @@ For planned works that GVB announces on its site but not (yet) in its live messa
 - `source_url`: where GVB announced it. Required, so every notice can be checked.
 - Remove a notice some time after it ends; an expired one is ignored but clutters the file.
 
-`backend/tests/test_notices.py` checks the file on every run: unique ids, `start` before `end`, both languages, known lines, a source. A broken file hides only the hand-set notices, never GVB's own.
+`backend/tests/test_notices.py` checks the file on every run: unique ids, `start` before `end`, both languages, known lines, a source. [`notices.test.ts`](../frontend/src/data/notices.test.ts) checks that each station exists on a line the notice names. A broken file hides only the hand-set notices, never GVB's own.

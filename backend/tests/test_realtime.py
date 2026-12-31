@@ -219,12 +219,52 @@ def test_train_seen_ahead_of_the_clock_is_moved_up(metro, rt):
     assert tr.status == "dwelling" and tr.prev_station == "B"
 
 
-def test_train_not_yet_at_its_stop_is_held_short_of_it(metro, rt):
-    # The clock has it past B; signalling says it is still heading to B.
+def test_train_that_reaches_its_stop_late_gets_there_when_the_report_says(metro, rt):
+    # The clock has it past B (12:03); at 12:04:50 it was still heading there.
     _seen(rt, "B50f", "to", NOW + 290)
     tr = _train(metro, rt, NOW + 300)
-    assert tr.status == "moving" and tr.next_station == "B"
-    assert tr.distance_m == 1000 and tr.speed_m_s == 0
+    assert tr.status == "dwelling" and tr.prev_station == "B" and tr.distance_m == 1000
+    # 110s late at B, so 110s late at C (12:06:30) too.
+    assert tr.next_arrival_ts == NOW + 390 + 110
+
+
+def test_a_late_train_keeps_moving_and_never_jumps_when_the_report_ages(metro, rt):
+    # It used to wait at B until the report was 60s old, then jump hundreds of
+    # metres to where the clock had it.
+    _seen(rt, "B50f", "to", NOW + 220)  # the clock had it at B at +180
+    seen = [_train(metro, rt, NOW + s) for s in range(220, 340, 2)]
+    steps = [b.distance_m - a.distance_m for a, b in zip(seen, seen[1:])]
+    pace = 1000 / 180  # m/s on the way to C
+    assert min(steps) >= 0 and max(steps) <= 2 * pace + 0.01
+    assert seen[-1].distance_m > 1300
+    # The times on the train's card agree with where it is drawn.
+    on_the_way = seen[-1]
+    share = (NOW + 338 - on_the_way.prev_departure_ts) / (on_the_way.next_arrival_ts - on_the_way.prev_departure_ts)
+    assert abs((on_the_way.distance_m - 1000) / 1000 - share) < 0.01
+
+
+def test_a_train_seen_standing_after_the_clock_had_it_gone_left_later(metro, rt):
+    # The clock has it leave B at 12:03:30; at 12:04:00 it was still there.
+    _seen(rt, "B50f", "at", NOW + 240)
+    assert _train(metro, rt, NOW + 240).distance_m == 1000
+    tr = _train(metro, rt, NOW + 270)
+    assert tr.status == "moving" and tr.next_station == "C"
+    assert abs(tr.distance_m - (1000 + 30 / 180 * 1000)) < 1
+
+
+def test_gvbs_second_heading_report_just_before_arrival_changes_nothing(metro, rt):
+    # Sent 4s before it arrives; predictions already have the arrival right.
+    _seen(rt, "B50f", "to", NOW + 176)
+    with_report = [_train(metro, rt, NOW + s).distance_m for s in range(176, 290, 5)]
+    rt.vehicle_stops.clear()
+    assert with_report == [_train(metro, rt, NOW + s).distance_m for s in range(176, 290, 5)]
+
+
+def test_an_early_train_is_moved_up_but_not_past_the_reported_stop(metro, rt):
+    # Trip 50f1 is due at B at 12:13, yet heading for C already at 12:12.
+    _seen(rt, "C50f", "to", NOW + 720, "50f1")
+    for s in range(720, 840, 5):
+        assert 1000 <= _train(metro, rt, NOW + s, "50f1").distance_m <= 2000
 
 
 def test_older_heading_report_no_longer_holds_it_back(metro, rt):
@@ -239,7 +279,8 @@ def test_train_reported_under_way_leaves_the_platform(metro, rt):
     _seen(rt, "C50f", "to", NOW + 185)
     tr = _train(metro, rt, NOW + 190)
     assert tr.status == "moving" and tr.prev_station == "B" and tr.next_station == "C"
-    assert tr.distance_m == 1000 and tr.speed_m_s > 0
+    # Under way for the 5s since the report.
+    assert abs(tr.distance_m - (1000 + 5 / 180 * 1000)) < 1 and tr.speed_m_s > 0
 
 
 def test_stale_report_is_shown_but_not_steered_by(metro, rt):

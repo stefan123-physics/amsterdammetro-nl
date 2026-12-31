@@ -1,3 +1,47 @@
 {
-  "notices": []
+  "notices": [
+    {
+      "id": "oud-en-nieuw-2026",
+      "start": "2026-12-31T04:00",
+      "end": "2027-01-01T07:00",
+      "lines": [
+        "50",
+        "51",
+        "52",
+        "53",
+        "54"
+      ],
+      "stations": [],
+      "header": {
+        "nl": "Oudejaarsdag: de metro rijdt tot 20.00 uur. Vanaf 01.30 uur rijden 52 en 54.",
+        "en": "New Year's Eve: the metro runs until 20:00. Lines 52 and 54 run again from 01:30."
+      },
+      "description": {
+        "nl": "Metro 50, 51 en 53 rijden op 1 januari weer vanaf 07.00 uur. Op nieuwjaarsdag geldt de zondagdienstregeling. Kijk voor vertrek in de reisplanner van GVB.",
+        "en": "Lines 50, 51 and 53 run again from 07:00 on 1 January. New Year's Day follows the Sunday timetable. Check GVB's journey planner before you leave."
+      },
+      "effect": "MODIFIED_SERVICE",
+      "source_url": "https://gvb.nl/feestdagen",
+      "added": "2026-12-31"
+    },
+    {
+      "id": "amstelstation-nieuwjaarsnacht-2026",
+      "start": "2026-12-31T04:00",
+      "end": "2027-01-01T07:00",
+      "lines": [
+        "54"
+      ],
+      "stations": [
+        "Amsterdam, Amstelstation"
+      ],
+      "header": {
+        "nl": "Amstelstation is in de nieuwjaarsnacht gesloten. Metro 54 stopt er dan niet.",
+        "en": "Amstelstation is closed on New Year's night. Line 54 does not stop there then."
+      },
+      "description": null,
+      "effect": "NO_SERVICE",
+      "source_url": "https://gvb.nl/feestdagen",
+      "added": "2026-12-31"
+    }
+  ]
 }

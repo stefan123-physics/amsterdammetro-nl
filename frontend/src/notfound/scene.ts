@@ -24,7 +24,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { gltfLoader } from "./gltf";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /**
@@ -282,7 +282,7 @@ export async function mount(stage: HTMLElement, opts: SceneOptions): Promise<Sce
   scene.add(fill);
 
   // The train and the rails, in parallel; one progress bar for both.
-  const loader = new GLTFLoader();
+  const loader = gltfLoader();
   const loaded: number[] = [0, 0];
   const totals: number[] = [0, 0];
   const progress = (i: number) => (e: ProgressEvent) => {

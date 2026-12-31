@@ -14,6 +14,9 @@ import { BUSINESS_LAYERS } from "../mapPois";
  * are stand-ins and the WebGL check says yes.
  */
 
+// MetroMap reads the screen's sharpness when it loads: a 1.5x laptop here.
+vi.hoisted(() => void Object.defineProperty(window, "devicePixelRatio", { value: 1.5, configurable: true }));
+
 type Listener = (...args: unknown[]) => void;
 
 /** The MapLibre calls MetroMap makes, keeping the layers it adds. */
@@ -88,10 +91,10 @@ vi.mock("@deck.gl/mapbox", () => ({ MapboxOverlay: class { setProps() {} } }));
 let drawn: { id: string; props: Record<string, any> }[] = [];
 vi.mock("react-map-gl/maplibre", () => ({
   // Hands MetroMap the fake map, then reports it loaded, as react-map-gl does.
-  Map: forwardRef(function FakeMap(props: { onLoad?: () => void; children?: React.ReactNode }, ref) {
+  Map: forwardRef(function FakeMap(props: { onLoad?: () => void; pixelRatio?: number; children?: React.ReactNode }, ref) {
     useImperativeHandle(ref, () => ({ getMap: () => map }));
     useEffect(() => props.onLoad?.(), []);
-    return <div>{props.children}</div>;
+    return <div data-testid="map" data-ratio={props.pixelRatio}>{props.children}</div>;
   }),
   useControl: () => ({ setProps: (p: { layers: typeof drawn }) => void (drawn = p.layers) }),
   NavigationControl: () => null,
@@ -201,6 +204,35 @@ describe("MetroMap road numbers", () => {
     map.layers.set("highway_ref", { layout: { visibility: "visible" } }); // the new style's own
     act(() => map.fire("style.load"));
     expect(shown("highway_ref")).toBe(false);
+  });
+});
+
+describe("MetroMap sharpness", () => {
+  const ui = (quality: "full" | "lite", auto: { lowRes?: boolean; watchFrames?: boolean } = {}) => (
+    <MetroMap
+      lines={[]} stations={[]} trains={[]} shapes={{}} visibleLines={[]} theme="dark"
+      styleUrl={MAP_STYLES.dark.styleUrl} backdropColor="#000" followedTrainId={null}
+      onStationHover={() => {}} onTrainClick={() => {}} onStationClick={() => {}} onStopFollow={() => {}}
+      paused quality={quality} {...auto}
+    />
+  );
+  const ratio = () => Number(screen.getByTestId("map").dataset.ratio);
+
+  it("draws Light as sharp as Full when the visitor picked it", () => {
+    render(ui("lite"));
+    expect(ratio()).toBe(1.5);
+  });
+
+  it("drops to 1 when Auto finds the device slow, and is sharp again once the visitor picks", () => {
+    const setPixelRatio = vi.spyOn(map, "setPixelRatio");
+    const { rerender } = render(ui("full", { watchFrames: true }));
+    expect(ratio()).toBe(1.5);
+    rerender(ui("lite", { lowRes: true }));
+    expect(ratio()).toBe(1);
+    expect(setPixelRatio).toHaveBeenLastCalledWith(1);
+    rerender(ui("lite"));
+    expect(ratio()).toBe(1.5);
+    expect(setPixelRatio).toHaveBeenLastCalledWith(1.5);
   });
 });
 

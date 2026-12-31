@@ -339,6 +339,7 @@ export default function App() {
         <Suspense fallback={<div className="h-full w-full" style={{ backgroundColor: swatch[0] }} />}>
         <MetroMap
           quality={quality}
+          lowRes={qualityPref === "auto" && slowDevice}
           watchFrames={qualityPref === "auto" && !slowDevice}
           onSlow={() => setSlowDevice(true)}
           onOpenTravel={openTravelForSelection}

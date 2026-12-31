@@ -92,10 +92,13 @@ interface MetroMapProps {
   /** A map canvas lost its WebGL context (phones do this to backgrounded
    *  apps). The parent remounts the map: see App. */
   onContextLost?: () => void;
-  /** "lite" leaves out the 3D buildings and the motion trails, and draws at
-   *  1 pixel per CSS pixel. The opening flight runs either way. See
-   *  src/quality.ts. */
+  /** "lite" leaves out the 3D buildings and the motion trails. The opening
+   *  flight runs either way. See src/quality.ts. */
   quality?: Quality;
+  /** Draw at 1 pixel per CSS pixel: quick, but street names blur on most
+   *  screens. Only for a device the frame-rate watch found too slow, never
+   *  for a visitor who picked Light. */
+  lowRes?: boolean;
   /** Watch the frame rate while the map settles, and step down if it's too
    *  slow: first to 1 pixel per CSS pixel, then `onSlow` (lite). Only while
    *  the visitor left 3D on "auto". */
@@ -437,6 +440,7 @@ export function MetroMap({
   paused = false,
   onContextLost,
   quality = "full",
+  lowRes = false,
   watchFrames = false,
   onSlow,
   onOpenTravel,
@@ -454,9 +458,9 @@ export function MetroMap({
   qualityRef.current = quality;
   const onSlowRef = useRef(onSlow);
   onSlowRef.current = onSlow;
-  // Lite draws at 1 pixel per CSS pixel; full at up to 2. The frame-rate
-  // watch may lower full to 1 before giving up on it.
-  const [pixelRatio, setPixelRatio] = useState(quality === "lite" ? 1 : PIXEL_RATIO);
+  // Up to 2 pixels per CSS pixel, or 1 with lowRes. The frame-rate watch may
+  // lower full to 1 before giving up on it.
+  const [pixelRatio, setPixelRatio] = useState(lowRes ? 1 : PIXEL_RATIO);
   /** Per-line canonical lane (longest shape → offset). Shared by tracks + trains. */
   const laneRefs = useMemo(() => {
     const refs: Record<
@@ -767,7 +771,7 @@ export function MetroMap({
     }
   }, [addBuildings, hidePois]);
 
-  // A switch between full and lite after load: buildings and sharpness follow.
+  // A switch between full and lite after load: the buildings follow.
   // Not on the first load itself, which handleLoad sets up (buildings after
   // the first view).
   const appliedQuality = useRef(quality);
@@ -780,10 +784,21 @@ export function MetroMap({
     } else if (quality === "full") {
       addBuildings();
     }
-    const ratio = quality === "lite" ? 1 : PIXEL_RATIO;
+  }, [quality, mapReady, addBuildings]);
+
+  // Sharpness follows too. Also when the visitor ends the frame-rate watch by
+  // picking Full or Light: it may have lowered the sharpness already, and a
+  // map someone chose is drawn sharp.
+  const appliedSharpness = useRef({ lowRes, watchFrames });
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    const was = appliedSharpness.current;
+    if (!map || !mapReady || (was.lowRes === lowRes && was.watchFrames === watchFrames)) return;
+    appliedSharpness.current = { lowRes, watchFrames };
+    const ratio = lowRes ? 1 : PIXEL_RATIO;
     map.setPixelRatio(ratio);
     setPixelRatio(ratio);
-  }, [quality, mapReady, addBuildings]);
+  }, [lowRes, watchFrames, mapReady]);
 
   // Watch the frame rate while the map settles (first view, opening flight, a
   // few seconds of trains). Too slow: first draw at 1 pixel per CSS pixel,

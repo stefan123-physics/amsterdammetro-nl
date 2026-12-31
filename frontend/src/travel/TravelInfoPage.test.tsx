@@ -180,6 +180,29 @@ describe("TravelInfoPage", { timeout: PAGE_TEST_TIMEOUT }, () => {
     await waitFor(() => expect(window.location.search).toContain("van=Noord&naar=Station+Zuid"));
   });
 
+  it("hands the map the trip's start when only the destination of a kept trip changes", async () => {
+    // Zuid was opened on the map; the trip from before is still filled in.
+    const { onClose } = renderPage("/reisinfo/zuid/?van=Noord&naar=CS");
+    await waitFor(() => expect(boardHeading()).toHaveTextContent("Station Zuid"));
+    const to = screen.getByRole("combobox", { name: "Naar station" });
+    await userEvent.clear(to);
+    await userEvent.type(to, "rokin");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(boardHeading()).toHaveTextContent("Noord"));
+    expect(window.location.search).toContain("van=Noord&naar=Rokin");
+    await userEvent.click(screen.getByRole("button", { name: /Kaart/ }));
+    expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ name: "Amsterdam, Noord" }));
+  });
+
+  it("hands the map the new start after swapping the trip", async () => {
+    const { onClose } = renderPage("/reisinfo/zuid/?van=Noord&naar=Rokin");
+    await waitFor(() => expect(boardHeading()).toHaveTextContent("Station Zuid"));
+    await userEvent.click(screen.getByRole("button", { name: "Van en naar omwisselen" }));
+    await waitFor(() => expect(boardHeading()).toHaveTextContent("Rokin"));
+    await userEvent.click(screen.getByRole("button", { name: /Kaart/ }));
+    expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ name: "Amsterdam, Rokin" }));
+  });
+
   it("shows the station on the map", async () => {
     const { onShowOnMap } = renderPage("/reisinfo?station=Zuid");
     await waitFor(() => expect(boardHeading()).toHaveTextContent("Station Zuid"));

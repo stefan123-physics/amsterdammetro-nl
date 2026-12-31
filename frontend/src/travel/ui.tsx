@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useEffect, useState } from "react";
+import { useMedia } from "../hooks/useMedia";
+import { CSSProperties, ReactNode } from "react";
 import { useTravelT } from "./strings";
 import { onColor } from "../contrast";
 
@@ -190,21 +191,6 @@ export function SkeletonRows({ rows = 4 }: { rows?: number }) {
       ))}
     </div>
   );
-}
-
-/** Whether a CSS media query matches, kept up to date. */
-export function useMedia(query: string): boolean {
-  const supported = typeof window !== "undefined" && typeof window.matchMedia === "function";
-  const [matches, setMatches] = useState(() => supported && window.matchMedia(query).matches);
-  useEffect(() => {
-    if (!supported) return;
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [supported, query]);
-  return matches;
 }
 
 /** Below Tailwind's sm breakpoint (40rem); follows rotation and resizing. */

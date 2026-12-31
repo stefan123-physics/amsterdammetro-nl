@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PanelLeftOpen } from "lucide-react";
 import { useAlerts } from "./hooks/useAlerts";
 import { AlertAnnouncer } from "./components/AlertList";
@@ -20,6 +20,7 @@ import { MAP_STYLES, useMapStyle, useThemeToggle } from "./theme";
 import { streamWhileVisible } from "./stream";
 import { usePrivacyRoute } from "./hooks/usePrivacyRoute";
 import { useTravelRoute } from "./hooks/useTravelRoute";
+import { useMedia } from "./hooks/useMedia";
 import { useSidebarOpen } from "./hooks/useSidebarOpen";
 import { ChunkErrorBoundary } from "./components/ChunkErrorBoundary";
 import { MapErrorBoundary } from "./components/MapErrorBoundary";
@@ -42,6 +43,8 @@ void loadMap();
 // one is more likely a transient backend hiccup (e.g. mid-refresh) than
 // every train vanishing at once.
 const EMPTY_SNAPSHOTS_BEFORE_CLEAR = 3;
+/** The menu's width on wide screens: the w-[min(18rem,…)] on it. */
+const MENU_WIDTH_PX = 288;
 const STATIC_RETRY_MIN_MS = 2000;
 const STATIC_RETRY_MAX_MS = 30000;
 
@@ -104,6 +107,12 @@ export default function App() {
   // Open again after a language switch reloaded a translated page.
   const [sidebarOpen, openSidebar, closeSidebar] = useSidebarOpen(carried<boolean>("sidebarOpen") ?? false);
   useEffect(() => carryOver("sidebarOpen", () => sidebarOpen), [sidebarOpen]);
+  // The menu slides over the map on every screen. The map never changes size
+  // for it: resizing a live WebGL map during the slide made it jump in steps.
+  // On a wide screen the map stays in use beside the menu, so what shares its
+  // left side keeps clear of it.
+  const phone = useMedia("(max-width: 47.99rem)");
+  const menuInset = sidebarOpen && !phone ? MENU_WIDTH_PX : 0;
   useEffect(() => {
     const want = focusNext.current;
     focusNext.current = null;
@@ -116,11 +125,10 @@ export default function App() {
   // A click on empty map closes what is on top, one thing at a time: the
   // station card, the followed train's card, then the menu. On a phone the
   // menu is a drawer over those cards, so there it goes first; on a wider
-  // screen it sits beside the map, and closing it first would shift the map
-  // and leave the card the visitor meant to close.
+  // screen the cards are beside it, and closing it first would leave the card
+  // the visitor meant to close.
   const closeTopmost = () => {
-    const drawer = sidebarOpen && window.matchMedia("(max-width: 47.99rem)").matches;
-    if (drawer) closeSidebar();
+    if (sidebarOpen && phone) closeSidebar();
     else if (selectedStation) {
       focusNext.current = MAP;
       setSelectedStation(null);
@@ -260,7 +268,10 @@ export default function App() {
     );
 
   return (
-    <div className="flex h-dvh min-h-0 overflow-hidden bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div
+      className="flex h-dvh min-h-0 overflow-hidden bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100"
+      style={{ "--menu-inset": `${menuInset}px` } as CSSProperties}
+    >
       {/* First Tab stop: the text version of what the map shows. Hidden until
           focused, so the map looks the same for everyone else. */}
       <nav aria-label={txt.textVersion} className="contents">
@@ -279,7 +290,7 @@ export default function App() {
       </nav>
       <div
         aria-hidden={!sidebarOpen}
-        className={`pointer-events-none fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] transition-opacity duration-300 ease-in-out md:hidden ${
+        className={`pointer-events-none fixed inset-0 z-40 bg-black/45 transition-opacity duration-300 ease-out motion-reduce:transition-none md:hidden ${
           sidebarOpen ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -288,10 +299,8 @@ export default function App() {
           Neither may a closed sidebar: it is off-screen, and focus would vanish into it. */}
       <div
         inert={showTravel || showPrivacy || !sidebarOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-env(safe-area-inset-left)-env(safe-area-inset-right)))] max-w-[min(18rem,100vw)] overflow-hidden transition-transform duration-300 ease-in-out md:static md:z-auto md:max-w-none md:shrink-0 md:overflow-hidden md:transition-[width] md:duration-300 md:ease-in-out ${
-          sidebarOpen
-            ? "translate-x-0 md:w-72"
-            : "-translate-x-full md:translate-x-0 md:w-0"
+        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-env(safe-area-inset-left)-env(safe-area-inset-right)))] max-w-[min(18rem,100vw)] overflow-hidden transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <Sidebar
@@ -349,7 +358,7 @@ export default function App() {
           <span className="hidden sm:inline">{txt.menu}</span>
         </button>
         {error && (
-          <div className="absolute inset-x-0 top-0 z-10 bg-red-900/90 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-sm">
+          <div className="absolute inset-x-0 top-0 z-10 bg-red-900/90 py-2 pl-[calc(1rem+var(--menu-inset))] pr-4 pt-[max(0.5rem,env(safe-area-inset-top))] text-sm">
             {error}
           </div>
         )}
@@ -383,11 +392,12 @@ export default function App() {
           focusStation={focusStation}
           onMapBackgroundClick={sidebarOpen || selectedStation || followedTrainId ? closeTopmost : undefined}
           paused={showTravel}
+          leftInset={menuInset}
         />
         </Suspense>
         </MapErrorBoundary>
         {mapLost && (
-          <div role="status" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div role="status" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pl-[var(--menu-inset)]">
             <span className="rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-gray-800 shadow dark:bg-gray-950/85 dark:text-gray-100">
               {txt.mapRecovering}
             </span>

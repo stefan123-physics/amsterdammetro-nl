@@ -93,6 +93,9 @@ interface MetroMapProps {
   /** Covered by a full-screen page: stop the animation clock, which would
    *  otherwise re-render the map ~30 times a second for nobody. */
   paused?: boolean;
+  /** Pixels on the left covered by the open menu: what the camera centres on,
+   *  and a train's card, go in the middle of the rest. */
+  leftInset?: number;
   /** A map canvas lost its WebGL context (phones do this to backgrounded
    *  apps). The parent remounts the map: see App. */
   onContextLost?: () => void;
@@ -442,6 +445,7 @@ export function MetroMap({
   onStopFollow,
   onMapBackgroundClick,
   paused = false,
+  leftInset = 0,
   onContextLost,
   quality = "full",
   lowRes = false,
@@ -458,6 +462,8 @@ export function MetroMap({
   reduceMotionRef.current = reduceMotion;
   const mapRef = useRef<MapRef>(null);
   const deckPickRef = useRef(false);
+  const leftInsetRef = useRef(leftInset);
+  leftInsetRef.current = leftInset;
   const compassRef = useRef<Compass | null>(null);
   const relabelRef = useRef<(() => void) | null>(null);
   const qualityRef = useRef(quality);
@@ -726,9 +732,10 @@ export function MetroMap({
     if (!map || !mapReady || !focusStation) return;
     compassRef.current?.release();
     const { longitude, latitude } = focusStation.station;
-    const view = { center: [longitude, latitude] as [number, number], zoom: Math.max(map.getZoom(), 15.2), pitch: 50 };
+    const view = { center: [longitude, latitude] as [number, number], zoom: Math.max(map.getZoom(), 15.2), pitch: 50, offset: [leftInsetRef.current / 2, 0] as [number, number] };
     // `essential` flights ignore the OS setting inside MapLibre, so honour it here.
-    if (reduceMotionRef.current) map.jumpTo(view);
+    // Not jumpTo, which has no offset.
+    if (reduceMotionRef.current) map.easeTo({ ...view, duration: 0 });
     else map.flyTo({ ...view, duration: 1800, essential: true });
   }, [focusStation, mapReady]);
 
@@ -1004,6 +1011,7 @@ export function MetroMap({
           : [tr.longitude, tr.latitude];
       map.easeTo({
         center: [lon, lat],
+        offset: [leftInsetRef.current / 2, 0],
         zoom: Math.max(map.getZoom(), 14.2),
         // A compass click mid-follow: this glide would cut its turn off.
         ...compassRef.current?.heading(),
@@ -1410,7 +1418,7 @@ export function MetroMap({
   // render without WebGL read this too, so it should be useful text.
   if (webglError) {
     return (
-      <div className="flex h-full min-h-0 w-full items-center justify-center bg-gray-950 p-4 text-gray-100 sm:p-8">
+      <div className="flex h-full min-h-0 w-full items-center justify-center bg-gray-950 p-4 pl-[calc(1rem+var(--menu-inset,0px))] text-gray-100 sm:p-8 sm:pl-[calc(2rem+var(--menu-inset,0px))]">
         <div className="max-w-lg space-y-4 text-sm leading-relaxed">
           <h2 className="text-lg font-semibold text-white">{txt.webglTitle}</h2>
           <p>
@@ -1507,6 +1515,7 @@ export function MetroMap({
           x={popupScreen.x}
           y={popupScreen.y}
           containerWidth={map?.getContainer().clientWidth ?? 0}
+          leftInset={leftInset}
           nowMs={nowMs}
           onClose={
             popupTrain.id === followedTrainId

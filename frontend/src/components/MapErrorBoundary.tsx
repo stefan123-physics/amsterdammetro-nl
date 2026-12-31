@@ -22,7 +22,7 @@ export class MapErrorBoundary extends Component<{ children: ReactNode; onReset: 
     if (!this.state.failed) return this.props.children;
     const txt = strings();
     return (
-      <div role="alert" className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gray-100 p-6 text-center text-sm text-gray-800 dark:bg-gray-900 dark:text-gray-100">
+      <div role="alert" className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gray-100 p-6 pl-[calc(1.5rem+var(--menu-inset,0px))] text-center text-sm text-gray-800 dark:bg-gray-900 dark:text-gray-100">
         <p className="font-semibold">{txt.mapCrashed}</p>
         <button
           type="button"

@@ -38,7 +38,7 @@ export function EnglishHint({ sidebarOpen }: { sidebarOpen: boolean }) {
       lang="en"
       // Under the menu button, clear of the LIVE badge (top right). With the
       // sidebar open (desktop) that button is hidden, so take its place.
-      className={`absolute left-[max(0.75rem,env(safe-area-inset-left))] z-20 flex items-center rounded-full bg-white/90 text-sm font-semibold text-gray-900 shadow-md backdrop-blur dark:bg-gray-950/85 dark:text-gray-100 ${
+      className={`absolute left-[calc(max(0.75rem,env(safe-area-inset-left))+var(--menu-inset,0px))] z-20 flex items-center rounded-full bg-white/90 text-sm font-semibold text-gray-900 shadow-md backdrop-blur dark:bg-gray-950/85 dark:text-gray-100 ${
         sidebarOpen ? "top-[max(0.75rem,env(safe-area-inset-top))]" : "top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)]"
       }`}
     >

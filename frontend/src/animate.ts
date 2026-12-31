@@ -103,7 +103,7 @@ export function offsetPathMeters(
   offsetM: number,
 ): [number, number][] {
   if (!offsetM || path.length < 2) return path;
-  const out: [number, number][] = new Array(path.length);
+  const out = Array.from<[number, number]>({ length: path.length });
   let prevN: [number, number] | null = null;
 
   for (let i = 0; i < path.length; i++) {

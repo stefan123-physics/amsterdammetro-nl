@@ -1,6 +1,6 @@
 import type { Lang } from "../i18n";
-import { type Page, pagePath, stationPath } from "../i18n/paths";
-import { GVB_LIFT_FAULTS, gvbSearch } from "../data/accessibility";
+import { type Page, pagePath, stationPath } from "../i18n/paths.ts";
+import { GVB_LIFT_FAULTS, gvbSearch } from "../data/accessibility.ts";
 import {
   METRO_LINES,
   STATION_NAMES,
@@ -11,7 +11,7 @@ import {
   gvbStopUrls,
   linesAt,
   stationSlug,
-} from "../data/network";
+} from "../data/network.ts";
 import {
   INDEXED_PAGES,
   IMAGE_ALT,
@@ -24,7 +24,7 @@ import {
   stationAlternates,
   stationMeta,
   stationUrl,
-} from "./site";
+} from "./site.ts";
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

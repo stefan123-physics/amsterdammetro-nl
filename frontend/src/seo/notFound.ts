@@ -1,6 +1,6 @@
-import { stationPath } from "../i18n/paths";
-import { METRO_LINES, STATION_NAMES, displayName, linesAt, stationSlug } from "../data/network";
-import { DARK_STYLES } from "../notfound/suggest";
+import { stationPath } from "../i18n/paths.ts";
+import { METRO_LINES, STATION_NAMES, displayName, linesAt, stationSlug } from "../data/network.ts";
+import { DARK_STYLES } from "../notfound/suggest.ts";
 
 /** The app's line colours (the same as the API's). */
 const LINE_COLORS: Record<string, string> = { "50": "#3CB44B", "51": "#F58231", "52": "#4363D8", "53": "#E6194B", "54": "#FFE119" };

@@ -1,5 +1,5 @@
-import accessibility from "./accessibility.json";
-import { type StationAccess, liftOutSince, stepFree } from "./accessibility";
+import accessibility from "./accessibility.json" with { type: "json" };
+import { type StationAccess, liftOutSince, stepFree } from "./accessibility.ts";
 
 /**
  * The metro network as it is fixed between timetable changes: lines, their

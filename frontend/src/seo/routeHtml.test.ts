@@ -90,9 +90,9 @@ describe("routeHtml", () => {
       if (route.lang === "en") {
         expect(route.body).not.toMatch(/metrokaart|vertrektijden|Privacybeleid|Reisinformatie/);
         // Links stay in English, except the one that switches to Dutch.
-        expect(route.body.match(/href="[^"]*"/g)?.filter((h) => !h.includes("/en/"))).toEqual([
-          ...(route.page === "/privacy" ? [] : [`href="${pagePath(route.page, "nl")}"`]),
-        ]);
+        expect(route.body.match(/href="[^"]*"/g)?.filter((h) => !h.includes("/en/"))).toEqual(
+          route.page === "/privacy" ? [] : [`href="${pagePath(route.page, "nl")}"`],
+        );
       }
     }
   });

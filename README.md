@@ -98,7 +98,7 @@ npm run dev   # → http://localhost:5183 (proxies /api to :8020)
 
 ```bash
 cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest
-cd frontend && npm test
+cd frontend && npm run lint && npm test
 ```
 
 **Production preview locally** (optional):

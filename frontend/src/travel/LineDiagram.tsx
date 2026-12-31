@@ -28,6 +28,9 @@ export interface LineDiagramProps {
   nowMs: number;
 }
 
+/** One and the same empty list, so the route is not worked out again each second. */
+const NO_STATIONS: string[] = [];
+
 export function LineDiagram({ network, lineId, onLine, trains, stations, colorOf, current, route, onStation, nowMs }: LineDiagramProps) {
   const rowH = useNarrowScreen() ? ROW_H_NARROW : ROW_H;
   const txt = useTravelT();
@@ -37,7 +40,7 @@ export function LineDiagram({ network, lineId, onLine, trains, stations, colorOf
 
   const dirA = line?.directions[0];
   const dirB = line?.directions[1];
-  const order = dirA?.stations ?? [];
+  const order = dirA?.stations ?? NO_STATIONS;
   const minutes = cumulativeMinutes(dirA?.runtimes_s ?? []);
   const height = Math.max(order.length, 1) * rowH;
   const stretches = useMemo(() => routeStretches(order, route ?? [], line?.id), [order, route, line?.id]);

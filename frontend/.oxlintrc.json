@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // oxlint, not ESLint: ESLint's TypeScript support stops below TypeScript 6.1.
+  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    // For the React Compiler, which this app does not use. The map reads refs
+    // and the clock while rendering on purpose, to move trains smoothly.
+    "react/refs": "off",
+    "react/purity": "off",
+    "react/set-state-in-effect": "off"
+  },
+  "ignorePatterns": ["dist"]
+}

@@ -1,8 +1,8 @@
 import type { Lang } from "../i18n";
-import { en } from "../i18n/en";
-import { nl } from "../i18n/nl";
-import { type Page, PAGES, pagePath, stationPath } from "../i18n/paths";
-import { displayName, linesAt, stationSlug } from "../data/network";
+import { en } from "../i18n/en.ts";
+import { nl } from "../i18n/nl.ts";
+import { type Page, PAGES, pagePath, stationPath } from "../i18n/paths.ts";
+import { displayName, linesAt, stationSlug } from "../data/network.ts";
 
 /** Gedeelde SEO-teksten voor paginatitels en meta-updates, per pagina en taal. */
 export const SEO = {

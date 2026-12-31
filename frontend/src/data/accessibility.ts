@@ -1,4 +1,4 @@
-import accessibility from "./accessibility.json";
+import accessibility from "./accessibility.json" with { type: "json" };
 
 // The rule, the sources and the regular checks of this data:
 // docs/step-free-stations.md. Read it before editing accessibility.json.

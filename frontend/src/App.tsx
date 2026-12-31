@@ -109,6 +109,10 @@ export default function App() {
     focusNext.current = null;
     if (want) focusFirst(want, MAP);
   }, [sidebarOpen, selectedStation, followedTrainId]);
+  const closeBoard = () => {
+    focusNext.current = sidebarOpen ? "#station-picker" : MAP;
+    setSelectedStation(null);
+  };
   const alerts = useAlerts();
   const txt = useT();
   const lang = useLang();
@@ -363,9 +367,17 @@ export default function App() {
           }}
           onStopFollow={() => setFollowedTrainId(null)}
           focusStation={focusStation}
-          // A tap on empty map closes the drawer first, else stops following a
-          // train: on a phone there is no hover to end its popup.
-          onMapBackgroundClick={sidebarOpen ? closeSidebar : followedTrainId ? () => setFollowedTrainId(null) : undefined}
+          // A tap on empty map closes what is on top, one thing at a time: the
+          // drawer, the station card, then the followed train's card.
+          onMapBackgroundClick={
+            sidebarOpen
+              ? closeSidebar
+              : selectedStation
+                ? closeBoard
+                : followedTrainId
+                  ? () => setFollowedTrainId(null)
+                  : undefined
+          }
           paused={showTravel}
         />
         </Suspense>
@@ -392,10 +404,7 @@ export default function App() {
               setFollowedTrainId(id);
               setSelectedStation(null);
             }}
-            onClose={() => {
-              focusNext.current = sidebarOpen ? "#station-picker" : MAP;
-              setSelectedStation(null);
-            }}
+            onClose={closeBoard}
             onMore={openTravelForSelection}
           />
         )}

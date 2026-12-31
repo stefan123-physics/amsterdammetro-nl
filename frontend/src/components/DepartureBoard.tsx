@@ -67,22 +67,26 @@ export function DepartureBoard({ station, lines, alerts = [], onClose, onMore, f
   const colorOf = (id: string) => lines.find((l) => l.id === id)?.color ?? "#999";
 
   return (
-    <div id="departure-board" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 max-h-[min(50vh,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white/95 p-3 text-gray-900 shadow-lg backdrop-blur dark:border-gray-800 dark:bg-gray-950/90 dark:text-gray-100 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-h-[min(70vh,28rem)] sm:w-72">
-      <div className="mb-2 flex items-start justify-between gap-2">
+    <div id="departure-board" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex max-h-[min(50vh,24rem)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white/95 text-gray-900 shadow-lg backdrop-blur dark:border-gray-800 dark:bg-gray-950/90 dark:text-gray-100 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-h-[min(70vh,28rem)] sm:w-72">
+      {/* Name and ✕ stay put; only what is under them scrolls, so the card can
+          always be closed from where the reader is. */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 py-1 pl-3 pr-1 dark:border-gray-800">
         <h2 tabIndex={-1} className="min-w-0 outline-none text-sm font-bold leading-snug">
           <Place name={station.name} />
         </h2>
         <button
           type="button"
           onClick={onClose}
+          title={txt.closeDepartures}
           aria-label={txt.closeDepartures}
-          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-100 sm:min-h-0 sm:min-w-0 sm:p-1"
+          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 sm:min-h-9 sm:min-w-9"
         >
-          <X size={14} />
+          <X size={18} />
         </button>
       </div>
 
-      <StepFree station={station.name} className="-mt-1 mb-2" />
+      <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pb-3 pt-2">
+      <StepFree station={station.name} className="mb-2" />
       <AlertList alerts={alertsFor(alerts, station)} colorOf={colorOf} compact className="mb-2" />
       {departures === null && (
         <div className="py-3 text-center text-xs text-gray-500 dark:text-gray-400">
@@ -179,6 +183,7 @@ export function DepartureBoard({ station, lines, alerts = [], onClose, onMore, f
           {txt.allDepartures} →
         </button>
       )}
+      </div>
     </div>
   );
 }

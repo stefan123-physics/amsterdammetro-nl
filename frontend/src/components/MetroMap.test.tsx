@@ -74,6 +74,8 @@ function fakeMap() {
     flyTo: () => {},
     easeTo: () => {},
     getZoom: () => 12,
+    getPitch: () => 58,
+    getBearing: () => 18,
     getPixelRatio: () => 1,
     setPixelRatio: () => {},
     getContainer: () => container,
@@ -91,10 +93,10 @@ vi.mock("@deck.gl/mapbox", () => ({ MapboxOverlay: class { setProps() {} } }));
 let drawn: { id: string; props: Record<string, any> }[] = [];
 vi.mock("react-map-gl/maplibre", () => ({
   // Hands MetroMap the fake map, then reports it loaded, as react-map-gl does.
-  Map: forwardRef(function FakeMap(props: { onLoad?: () => void; pixelRatio?: number; children?: React.ReactNode }, ref) {
+  Map: forwardRef(function FakeMap(props: { onLoad?: () => void; onClick?: () => void; pixelRatio?: number; children?: React.ReactNode }, ref) {
     useImperativeHandle(ref, () => ({ getMap: () => map }));
     useEffect(() => props.onLoad?.(), []);
-    return <div data-testid="map" data-ratio={props.pixelRatio}>{props.children}</div>;
+    return <div data-testid="map" data-ratio={props.pixelRatio} onClick={props.onClick}>{props.children}</div>;
   }),
   useControl: () => ({ setProps: (p: { layers: typeof drawn }) => void (drawn = p.layers) }),
   NavigationControl: () => null,
@@ -274,6 +276,26 @@ describe("MetroMap followed train", () => {
     expect(onStopFollow).toHaveBeenCalledOnce();
     follow("b"); // clicking the other train switches
     expect(screen.getByRole("group")).toHaveTextContent("Eindpunt B");
+  });
+
+  it("the click that picks a train doesn't swallow the next click on empty map", () => {
+    const onBackground = vi.fn();
+    const ui = (handler?: () => void) => (
+      <MetroMap
+        lines={[]} stations={[]} trains={[a]} shapes={{}} visibleLines={["51"]} theme="dark"
+        styleUrl={MAP_STYLES.dark.styleUrl} backdropColor="#000" followedTrainId={null}
+        onStationHover={() => {}} onTrainClick={() => {}} onStationClick={() => {}} onStopFollow={() => {}}
+        onMapBackgroundClick={handler} paused quality="lite"
+      />
+    );
+    const { rerender } = render(ui());
+    const clickMap = () => act(() => { screen.getByTestId("map").click(); vi.advanceTimersByTime(1); });
+    // deck.gl reports the pick, MapLibre the same click; nothing is open yet.
+    act(() => drawn.find((l) => l.id === "train-body")!.props.onClick({ object: { train: a } }));
+    clickMap();
+    rerender(ui(onBackground)); // the pick opened a card
+    clickMap();
+    expect(onBackground).toHaveBeenCalledOnce();
   });
 
   it("stops following when the train's line is switched off", () => {

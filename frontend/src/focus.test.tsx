@@ -61,6 +61,19 @@ it("picking a station on a phone moves focus to its card; closing the card, to t
   expect(screen.getByTestId("canvas")).toHaveFocus();
 });
 
+it("a click beside the station card closes it, before it stops following a train", async () => {
+  await show();
+  act(() => mapProps.onStationClick(STATIONS[0]));
+  act(() => mapProps.onTrainClick({ id: "t" }));
+  expect(screen.getByRole("button", { name: "Vertrektijden sluiten" })).toBeInTheDocument();
+  act(() => mapProps.onMapBackgroundClick());
+  expect(screen.queryByRole("button", { name: "Vertrektijden sluiten" })).toBeNull();
+  expect(mapProps.followedTrainId).toBe("t");
+  act(() => mapProps.onMapBackgroundClick());
+  expect(mapProps.followedTrainId).toBeNull();
+  expect(mapProps.onMapBackgroundClick).toBeUndefined();
+});
+
 it("Escape from the train card moves focus to the map", async () => {
   await show();
   act(() => mapProps.onTrainClick({ id: "t" }));

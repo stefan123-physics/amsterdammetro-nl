@@ -85,6 +85,44 @@ describe("two-way compass", () => {
     expect(compass.heading()).toBeNull();
   });
 
+  it("counts a tap on a touchscreen once, though it arrives as two clicks", () => {
+    const { map } = setup(58, 18);
+    const button = map.container.querySelector<HTMLElement>(".maplibregl-ctrl-compass")!;
+    const tap = () => {
+      button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      button.click(); // MapLibre's, on touchend
+      button.click(); // the browser's own
+    };
+    tap();
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+    expect(went(map)).toEqual({ pitch: 0, bearing: 0 });
+    map.arrive();
+    tap();
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+    expect(went(map)).toEqual({ pitch: 58, bearing: 18 });
+    map.arrive();
+    // Tapping again at once counts: it is a new press.
+    tap();
+    tap();
+    expect(map.easeTo).toHaveBeenCalledTimes(4);
+  });
+
+  it("doesn't take a sliding fingertip for a turned map", () => {
+    const { map } = setup(58, 18);
+    const button = map.container.querySelector<HTMLElement>(".maplibregl-ctrl-compass")!;
+    const wobblyTap = () => {
+      button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      map.pitch += 4;
+      map.bearing -= 20;
+      button.click();
+    };
+    wobblyTap();
+    expect(went(map)).toEqual({ pitch: 0, bearing: 0 });
+    map.arrive();
+    wobblyTap();
+    expect(went(map)).toEqual({ pitch: 58, bearing: 18 });
+  });
+
   it("lets go when the visitor drags the map, and leaves other buttons alone", () => {
     const { map, compass } = setup(58, 18);
     map.container.querySelector<HTMLElement>(".other")!.click();

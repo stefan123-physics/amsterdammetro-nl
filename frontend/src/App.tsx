@@ -113,6 +113,20 @@ export default function App() {
     focusNext.current = sidebarOpen ? "#station-picker" : MAP;
     setSelectedStation(null);
   };
+  // A click on empty map closes what is on top, one thing at a time: the
+  // station card, the followed train's card, then the menu. On a phone the
+  // menu is a drawer over those cards, so there it goes first; on a wider
+  // screen it sits beside the map, and closing it first would shift the map
+  // and leave the card the visitor meant to close.
+  const closeTopmost = () => {
+    const drawer = sidebarOpen && window.matchMedia("(max-width: 47.99rem)").matches;
+    if (drawer) closeSidebar();
+    else if (selectedStation) {
+      focusNext.current = MAP;
+      setSelectedStation(null);
+    } else if (followedTrainId) setFollowedTrainId(null);
+    else closeSidebar();
+  };
   const alerts = useAlerts();
   const txt = useT();
   const lang = useLang();
@@ -367,17 +381,7 @@ export default function App() {
           }}
           onStopFollow={() => setFollowedTrainId(null)}
           focusStation={focusStation}
-          // A tap on empty map closes what is on top, one thing at a time: the
-          // drawer, the station card, then the followed train's card.
-          onMapBackgroundClick={
-            sidebarOpen
-              ? closeSidebar
-              : selectedStation
-                ? closeBoard
-                : followedTrainId
-                  ? () => setFollowedTrainId(null)
-                  : undefined
-          }
+          onMapBackgroundClick={sidebarOpen || selectedStation || followedTrainId ? closeTopmost : undefined}
           paused={showTravel}
         />
         </Suspense>

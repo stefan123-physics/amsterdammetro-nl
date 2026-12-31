@@ -119,6 +119,17 @@ describe("TravelInfoPage", { timeout: PAGE_TEST_TIMEOUT }, () => {
     expect(JSON.parse(localStorage.getItem("metro-live:travel-prefs")!).shortcuts).toBe(false);
   });
 
+  it("opens the shortcuts in the bar that stays in view, however far the page is scrolled", async () => {
+    renderPage();
+    const button = screen.getByRole("button", { name: "Sneltoetsen" });
+    await userEvent.click(button);
+    const bar = button.closest("header")!;
+    expect(bar).toHaveClass("sticky");
+    expect(bar).toContainElement(screen.getByRole("checkbox", { name: "Lettertoetsen gebruiken" }));
+    await userEvent.click(button);
+    expect(screen.queryByRole("checkbox", { name: "Lettertoetsen gebruiken" })).toBeNull();
+  });
+
   it("switches between light and dark", async () => {
     const { onToggleTheme } = renderPage();
     await userEvent.click(screen.getByRole("button", { name: "Donkere weergave" }));

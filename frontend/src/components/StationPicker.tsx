@@ -5,6 +5,7 @@ import { displayName } from "../data/network";
 import { stepFree } from "../data/accessibility";
 import { useMedia } from "../hooks/useMedia";
 import { useT } from "../i18n";
+import { MENU_WIDTH } from "../menuWidth";
 import { LineBadge } from "./LineBadge";
 import { NO_TRANSLATE } from "./Num";
 import { StepFreeMark } from "./StepFree";
@@ -76,12 +77,17 @@ export function StationPicker({ stations, colorOf, onPick }: StationPickerProps)
 }
 
 /** A native <dialog>: the browser keeps focus inside, Escape and Android's
- *  back button close it, and focus returns to the button that opened it. */
+ *  back button close it, and focus returns to the button that opened it. It
+ *  lies exactly over the side panel, as a page of the menu. */
 function StationDialog({ stations, colorOf, onPick, onClosed }: StationPickerProps & { onClosed: () => void }) {
   const txt = useT();
   const ref = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
+    // Not on the close button, where the browser puts it: Safari then draws
+    // a focus ring around it, also after a tap.
+    title.current?.focus();
   }, []);
   const close = () => ref.current?.close();
   return (
@@ -94,11 +100,11 @@ function StationDialog({ stations, colorOf, onPick, onClosed }: StationPickerPro
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
-      className="m-auto max-h-[80dvh] w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-gray-200 bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
+      className={`fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none ${MENU_WIDTH} overflow-hidden border-0 border-r border-gray-200 bg-white p-0 text-gray-900 backdrop:bg-transparent dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100`}
     >
-      <div className="flex max-h-[80dvh] flex-col">
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 py-1 pl-4 pr-1 dark:border-gray-800">
-          <h2 className="text-sm font-bold">{txt.pickStation}</h2>
+      <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 py-2 pl-[max(1rem,env(safe-area-inset-left))] pr-2 dark:border-gray-800">
+          <h2 ref={title} tabIndex={-1} className="text-base font-bold outline-none">{txt.pickStation}</h2>
           <button
             type="button"
             onClick={close}
@@ -109,7 +115,7 @@ function StationDialog({ stations, colorOf, onPick, onClosed }: StationPickerPro
             <X size={22} />
           </button>
         </div>
-        <ul className="min-h-0 overflow-y-auto overscroll-contain">
+        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
           {stations.map((s) => (
             <li key={s.name} className="border-b border-gray-100 last:border-0 dark:border-gray-900">
               <button
@@ -120,7 +126,7 @@ function StationDialog({ stations, colorOf, onPick, onClosed }: StationPickerPro
                   close();
                   onPick(s);
                 }}
-                className="flex min-h-12 w-full items-center gap-2 px-4 py-2 text-left text-base active:bg-gray-100 dark:active:bg-gray-900"
+                className="flex min-h-12 w-full items-center gap-1.5 py-2 pl-[max(1rem,env(safe-area-inset-left))] pr-3 text-left text-sm active:bg-gray-100 dark:active:bg-gray-900"
               >
                 <span className="min-w-0 flex-1 break-words"><span {...NO_TRANSLATE}>{displayName(s.name)}</span></span>{" "}
                 {/* Spaces: screen readers read a button as one sentence. */}

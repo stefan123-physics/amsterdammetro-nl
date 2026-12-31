@@ -22,6 +22,7 @@ import { streamWhileVisible } from "./stream";
 import { usePrivacyRoute } from "./hooks/usePrivacyRoute";
 import { useTravelRoute } from "./hooks/useTravelRoute";
 import { useMedia } from "./hooks/useMedia";
+import { MENU_WIDTH } from "./menuWidth";
 import { useSidebarOpen } from "./hooks/useSidebarOpen";
 import { ChunkErrorBoundary } from "./components/ChunkErrorBoundary";
 import { MapErrorBoundary } from "./components/MapErrorBoundary";
@@ -44,7 +45,7 @@ void loadMap();
 // one is more likely a transient backend hiccup (e.g. mid-refresh) than
 // every train vanishing at once.
 const EMPTY_SNAPSHOTS_BEFORE_CLEAR = 3;
-/** The menu's width on wide screens: the w-[min(18rem,…)] on it. */
+/** The menu's width on wide screens: the 18rem in MENU_WIDTH. */
 const MENU_WIDTH_PX = 288;
 const STATIC_RETRY_MIN_MS = 2000;
 const STATIC_RETRY_MAX_MS = 30000;
@@ -302,7 +303,7 @@ export default function App() {
           Neither may a closed sidebar: it is off-screen, and focus would vanish into it. */}
       <div
         inert={showTravel || showPrivacy || !sidebarOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-env(safe-area-inset-left)-env(safe-area-inset-right)))] max-w-[min(18rem,100vw)] overflow-hidden transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none ${
+        className={`fixed inset-y-0 left-0 z-50 ${MENU_WIDTH} overflow-hidden transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

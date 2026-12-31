@@ -39,6 +39,11 @@ describe("station list on a touch screen", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  it("puts focus on its title, so no ring shows around the close button", async () => {
+    const { dialog } = await openList();
+    expect(within(dialog).getByRole("heading", { name: "Station kiezen" })).toHaveFocus();
+  });
+
   it("closes with a tap beside it, not with one inside", async () => {
     const { onPick, dialog } = await openList();
     await userEvent.click(within(dialog).getByRole("heading"));

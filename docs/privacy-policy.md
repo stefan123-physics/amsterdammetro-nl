@@ -60,7 +60,7 @@ We do not knowingly collect names, email addresses, location data, payment data 
 
 | Provider | Role |
 |---|---|
-| **Render Services, Inc.** | Cloud hosting for the API backend (and static site). May process IP addresses and request metadata in logs. The servers are in Render's US West region (Oregon, United States); requests pass through the Cloudflare network that Render uses for this. For this transfer outside the EU, Render is certified under the EU-U.S. Data Privacy Framework, and Render's [Data Processing Addendum](https://render.com/dpa) applies. |
+| **Render Services, Inc.** | Cloud hosting for the API backend (and static site). May process IP addresses and request metadata in logs. The API backend runs in Render's Frankfurt region (Germany); the website and all requests pass through Cloudflare's worldwide network, which Render uses for this. Render is a US company: where data is processed outside the EU in doing so, Render is certified under the EU-U.S. Data Privacy Framework, and Render's [Data Processing Addendum](https://render.com/dpa) applies. |
 | **OpenFreeMap / OpenStreetMap / OpenMapTiles** | Map tiles loaded in your browser |
 | **OVapi / openOV / NDOV** | Open transit data fetched by our backend; we send them no personal data beyond ordinary HTTP requests from our server |
 

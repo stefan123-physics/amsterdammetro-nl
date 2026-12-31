@@ -137,3 +137,41 @@ def test_train_platform_is_where_it_stands_or_arrives_next(metro, rt):
     assert to_b.next_station == "B" and to_b.platform is None
     to_c = _train(metro, rt, "50f0", NOW + 5 * 60)
     assert to_c.status == "moving" and to_c.next_station == "C" and to_c.platform == "1"
+
+
+# --- GVB leaves the last stop at its planned time ----------------------------
+
+def _late_except_at_the_end(rt, trip_id, late):
+    """Every stop `late` seconds late, the last one still at its planned time:
+    seen in GVB's feed on 31 Dec 2026 (line 54 to Centraal Station)."""
+    rec = {"arr": None, "dep": None, "skipped": False}
+    rt.trip_updates[trip_id] = {
+        "stops": {1: {**rec, "delay": late}, 2: {**rec, "delay": late}, 3: {**rec, "delay": 0}},
+        "ts": NOW,
+    }
+
+
+def test_a_late_train_never_arrives_before_it_left(metro, rt):
+    _late_except_at_the_end(rt, "50f0", 780)
+    times = metro._effective_times(metro.trips["50f0"], "20261022", rt.trip_updates["50f0"])
+    assert times[2][0] - times[1][1] == 180  # one planned run after leaving B
+
+
+def test_a_late_train_does_not_hide_the_ones_before_it(metro, rt):
+    _late_except_at_the_end(rt, "50f0", 780)  # leaves A at 12:13
+    js = travel.journeys(metro, rt, "A", "C", now=NOW, limit=10)
+    assert all(leg["arrival_ts"] > leg["departure_ts"] for j in js for leg in j["legs"])
+    assert "12:10" in [hhmm(j["departure_ts"]) for j in js]
+
+
+def test_times_halfway_stay_as_the_feed_gives_them(metro, rt):
+    # Seen on line 53, 31 Dec 2026: a delay early in the trip that GVB took back
+    # five minutes later. The stops after it were right all along.
+    rec = {"arr": None, "dep": None, "skipped": False}
+    rt.trip_updates["50f0"] = {
+        "stops": {1: {**rec, "delay": 300}, 2: {**rec, "delay": 0}, 3: {**rec, "delay": 0}},
+        "ts": NOW,
+    }
+    planned = metro._effective_times(metro.trips["50f0"], "20261022", None)
+    times = metro._effective_times(metro.trips["50f0"], "20261022", rt.trip_updates["50f0"])
+    assert times[1:] == planned[1:]

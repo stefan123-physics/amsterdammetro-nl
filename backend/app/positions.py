@@ -479,7 +479,8 @@ class MetroData:
         times: List[Tuple[float, float, float, int]] = []
         delay = 0
         rt_stops = rt_trip["stops"] if rt_trip else {}
-        for seq, _stop_id, arr_s, dep_s, dist in t["stops"]:
+        last = len(t["stops"]) - 1
+        for i, (seq, _stop_id, arr_s, dep_s, dist) in enumerate(t["stops"]):
             sched_arr = base + arr_s
             sched_dep = base + dep_s
             arr, dep = sched_arr, sched_dep
@@ -503,6 +504,15 @@ class MetroData:
             else:
                 arr = sched_arr + delay
                 dep = sched_dep + delay
+            # GVB sometimes leaves the last stop at its planned time while every
+            # stop before it is late: the train would arrive before it left the
+            # stop before. Then it arrives one planned run after leaving there.
+            # Only the last stop: halfway, the delay before it can be what is
+            # wrong, and moving every later stop would make people miss a train.
+            if 0 < i == last and arr < times[-1][1]:
+                arr = times[-1][1] + (arr_s - t["stops"][i - 1][3])
+                dep = max(dep, arr)
+                delay = int(arr - sched_arr)
             times.append((arr, dep, dist, delay))
         return times
 

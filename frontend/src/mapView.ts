@@ -1,3 +1,5 @@
+import { VIEW_KEY } from "./tabMemory";
+
 /** Where the map was, for a tab the browser cleared from memory in the
  *  background and loads again on return: that one opens in the same place.
  *  Every other load, a refresh included, plays the opening zoom.
@@ -9,7 +11,7 @@
  *  at a load means the tab was cleared. */
 export type View = { longitude: number; latitude: number; zoom: number; pitch: number; bearing: number };
 
-const KEY = "metro-live:map-view";
+const KEY = VIEW_KEY;
 
 const LIMITS: Record<keyof View, [number, number]> = {
   longitude: [-180, 180],

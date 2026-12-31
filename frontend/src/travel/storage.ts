@@ -1,3 +1,5 @@
+import { TRIP_KEY } from "../tabMemory";
+
 /** Favourites, recent stations and page preferences, kept only in this
  *  browser's localStorage, and the planned trip in sessionStorage (never sent
  *  to the server). Every access is guarded: storage can be unavailable
@@ -6,7 +8,7 @@
 const FAVOURITES = "metro-live:favourites";
 const RECENT = "metro-live:recent";
 const PREFS = "metro-live:travel-prefs";
-const TRIP = "metro-live:trip";
+const TRIP = TRIP_KEY;
 export const RECENT_MAX = 6;
 
 function read<T>(key: string, fallback: T): T {

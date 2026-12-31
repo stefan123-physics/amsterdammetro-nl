@@ -148,6 +148,13 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
                 tabblad sluit; wij ontvangen het niet.
               </li>
               <li>
+                <strong>Kopie in de geschiedenis van het tabblad:</strong> Staat de pagina op de
+                achtergrond, dan bewaart uw browser de geplande reis en de plek op de kaart ook in
+                de geschiedenis van dit tabblad. Sluit uw telefoon de hele browser, dan staan ze er
+                daarna weer. De kopie wordt gewist zodra u terugkomt op de pagina; wij ontvangen
+                haar niet.
+              </li>
+              <li>
                 <strong>Taalwissel op een vertaalde pagina (sessionStorage):</strong> Laat uw
                 browser de site vertalen en kiest u NL of EN, dan laadt de pagina opnieuw. Voor
                 die ene herlaadbeurt onthoudt uw browser of het menu open was en waar de kaart

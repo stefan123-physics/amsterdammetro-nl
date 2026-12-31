@@ -1,5 +1,6 @@
 import { type CSSProperties, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PanelLeftOpen } from "lucide-react";
+import "./tabMemory"; // first: puts back what a closed browser lost
 import { useAlerts } from "./hooks/useAlerts";
 import { AlertAnnouncer } from "./components/AlertList";
 import { strings, useLang, useT } from "./i18n";

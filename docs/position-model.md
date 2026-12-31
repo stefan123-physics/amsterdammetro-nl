@@ -125,7 +125,7 @@ Now a report is a fact about the moment it was sent (`_confirm()`). When the clo
 - **Late:** the train keeps moving, late, and the times on its card shift along.
 - **Early:** it is moved up to the reported stop, but not beyond.
 
-In a simulation of 400 runs with these report times, jumps of more than 300 m went from 5 to 20 per train-hour to none, with positions about as close to the truth as before.
+In a simulation of 400 runs with these report times, jumps of more than 300 m went from 5 to 20 per train-hour to none, with positions about as close to the truth as before. On the live site they went from 22 to 7, not to none: see step 4d of [audit-2026-12.md](audit-2026-12.md).
 
 ---
 

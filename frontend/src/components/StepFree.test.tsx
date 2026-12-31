@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setLang } from "../i18n";
-import accessibility from "../data/accessibility.json";
 import {
   GVB_LIFT_FAULTS,
   LIFT_CHECK,
@@ -13,6 +12,18 @@ import {
 } from "../data/accessibility";
 import { StepFree, StepFreeMark } from "./StepFree";
 
+// The card's tests need a station whose lift is out. The real data has none
+// once every lift is repaired, so pin one here.
+const LIFT_OUT = "Amsterdam, Overamstel";
+vi.mock("../data/accessibility.json", async (importOriginal) => {
+  const real = (await importOriginal<{ default: typeof import("../data/accessibility.json") }>()).default;
+  const name = "Amsterdam, Overamstel";
+  const stations = { ...real.stations, [name]: { ...real.stations[name], step_free: "no", lift_out: true } };
+  return { default: { ...real, stations } };
+});
+// The rules below are checked on the real file.
+const accessibility = (await vi.importActual<{ default: typeof import("../data/accessibility.json") }>("../data/accessibility.json")).default;
+
 afterEach(() => {
   act(() => setLang("nl", { persist: false }));
   vi.useRealTimers();
@@ -20,13 +31,6 @@ afterEach(() => {
 
 const DAY = 86_400_000;
 const checkedAt = Date.parse(`${LIFT_CHECK}T00:00:00Z`);
-
-// A station whose lift is out at the last check. Taken from the data, not
-// named: lifts get fixed (Diemen Zuid's after three years), and a weekly
-// check shouldn't have to rewrite these tests.
-const [LIFT_OUT, liftOutEntry] = Object.entries(accessibility.stations).find(
-  ([, e]) => "lift_out" in e && e.lift_out,
-)! as [string, { gvb_search: string }];
 
 describe("accessibility.json", () => {
   it("gives every station a known state and source", () => {
@@ -112,7 +116,7 @@ describe("StepFree", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: checkedAt + DAY });
     render(<StepFree station={LIFT_OUT} />);
     expect(screen.getByText(`Lift buiten gebruik (GVB, ${shortDate(LIFT_CHECK, "nl")})`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: new RegExp(`^Liftstoringen bij GVB: zoek "${liftOutEntry.gvb_search}"`) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: new RegExp(`^Liftstoringen bij GVB: zoek "${gvbSearch(LIFT_OUT)}"`) })).toBeInTheDocument();
   });
 
   it("copies the bare search term when the link is clicked, and survives a refused clipboard", async () => {

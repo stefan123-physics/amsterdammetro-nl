@@ -74,6 +74,11 @@ describe("departure card", () => {
     );
     await userEvent.click(await screen.findByRole("button", { name: /Volg metro 52 naar Noord.*3 min te laat/ }));
     expect(onFollow).toHaveBeenCalledWith("t1");
+    // Only the departures scroll: the name and the close button stay in reach.
+    const scroller = screen.getByRole("button", { name: /Volg metro/ }).closest(".overflow-y-auto");
+    expect(scroller).not.toBeNull();
+    expect(scroller).not.toContainElement(screen.getByRole("button", { name: "Vertrektijden sluiten" }));
+    expect(scroller).not.toContainElement(screen.getByRole("heading", { name: "De Pijp" }));
     // A trip not yet on the map is not offered.
     expect(screen.getAllByRole("button", { name: /Volg metro/ })).toHaveLength(1);
     vi.restoreAllMocks();

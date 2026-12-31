@@ -238,6 +238,37 @@ describe("MetroMap sharpness", () => {
   });
 });
 
+describe("MetroMap camera beside the open menu", () => {
+  const noord = { id: "n", name: "Amsterdam, Noord", latitude: 52.4, longitude: 4.93, lines: ["52"] };
+  const flyToNoord = (leftInset: number) => {
+    const ui = (focus: boolean) => (
+      <MetroMap
+        lines={[]} stations={[]} trains={[]} shapes={{}} visibleLines={[]} theme="dark"
+        styleUrl={MAP_STYLES.dark.styleUrl} backdropColor="#000" followedTrainId={null}
+        onStationHover={() => {}} onTrainClick={() => {}} onStationClick={() => {}} onStopFollow={() => {}}
+        paused quality="lite" leftInset={leftInset} focusStation={focus ? { station: noord, nonce: 1 } : null}
+      />
+    );
+    render(ui(false)).rerender(ui(true));
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("puts a picked station in the middle of what the menu leaves free", () => {
+    const fly = vi.spyOn(map, "flyTo");
+    flyToNoord(288);
+    expect(fly).toHaveBeenLastCalledWith(expect.objectContaining({ center: [4.93, 52.4], offset: [144, 0] }));
+  });
+
+  it("goes there at once, still beside the menu, for visitors who want less motion", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduced-motion"), media: q, addEventListener() {}, removeEventListener() {} }));
+    const fly = vi.spyOn(map, "flyTo");
+    const ease = vi.spyOn(map, "easeTo");
+    flyToNoord(288);
+    expect(fly).not.toHaveBeenCalled();
+    expect(ease).toHaveBeenLastCalledWith(expect.objectContaining({ center: [4.93, 52.4], offset: [144, 0], duration: 0 }));
+  });
+});
+
 describe("MetroMap followed train", () => {
   const train = (id: string, headsign: string): AnimatedTrain => ({
     id, line: "51", latitude: 52.39, longitude: 4.85, bearing: 0, distance_m: 0, speed_m_s: 0, shape_id: "s",
@@ -246,13 +277,13 @@ describe("MetroMap followed train", () => {
   });
   const a = train("a", "Eindpunt A");
   const b = train("b", "Eindpunt B");
-  const show = (followedTrainId: string | null, onStopFollow = vi.fn(), visibleLines = ["51"], paused = true) => {
+  const show = (followedTrainId: string | null, onStopFollow = vi.fn(), visibleLines = ["51"], paused = true, leftInset = 0) => {
     const ui = (id: string | null) => (
       <MetroMap
         lines={[]} stations={[]} trains={[a, b]} shapes={{}} visibleLines={visibleLines} theme="dark"
         styleUrl={MAP_STYLES.dark.styleUrl} backdropColor="#000" followedTrainId={id}
         onStationHover={() => {}} onTrainClick={() => {}} onStationClick={() => {}} onStopFollow={onStopFollow}
-        paused={paused} quality="lite"
+        paused={paused} quality="lite" leftInset={leftInset}
       />
     );
     const { rerender } = render(ui(followedTrainId));
@@ -296,6 +327,27 @@ describe("MetroMap followed train", () => {
     rerender(ui(onBackground)); // the pick opened a card
     clickMap();
     expect(onBackground).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the train in the middle of what the open menu leaves free", () => {
+    const ease = vi.spyOn(map, "easeTo");
+    show("a", vi.fn(), ["51"], false, 288);
+    act(() => vi.advanceTimersByTime(800));
+    expect(ease).toHaveBeenLastCalledWith(expect.objectContaining({ center: [a.longitude, a.latitude], offset: [144, 0] }));
+  });
+
+  it("lets a click on the compass finish while following, instead of cutting it off", () => {
+    const compass = document.createElement("button");
+    compass.className = "maplibregl-ctrl-compass";
+    map.getContainer().appendChild(compass);
+    const ease = vi.spyOn(map, "easeTo");
+    show("a", vi.fn(), ["51"], false);
+    act(() => vi.advanceTimersByTime(800));
+    expect(ease.mock.lastCall).not.toHaveProperty("0.pitch");
+    act(() => compass.click());
+    ease.mockClear();
+    act(() => vi.advanceTimersByTime(800));
+    expect(ease).toHaveBeenLastCalledWith(expect.objectContaining({ center: [a.longitude, a.latitude], pitch: 0, bearing: 0 }));
   });
 
   it("stops following when the train's line is switched off", () => {

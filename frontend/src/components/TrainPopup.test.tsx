@@ -81,6 +81,21 @@ describe("TrainPopup close button", () => {
   });
 });
 
+describe("TrainPopup place", () => {
+  const left = (x: number, leftInset?: number) => {
+    const { unmount } = render(<TrainPopup train={train({})} color="#E6194B" x={x} y={300} containerWidth={1200} leftInset={leftInset} nowMs={NOW} />);
+    const px = parseFloat(screen.getByRole("group").style.left);
+    unmount();
+    return px;
+  };
+
+  it("stays clear of the open menu, and moves only when it has to", () => {
+    expect(left(300)).toBeLessThan(288);
+    expect(left(300, 288)).toBeGreaterThan(288);
+    expect(left(800, 288)).toBe(left(800));
+  });
+});
+
 describe("TrainPopup progress", () => {
   it("shows the segment progress with one decimal and a Dutch comma", () => {
     // Left 60 s ago, arrives in 60 s: exactly halfway.

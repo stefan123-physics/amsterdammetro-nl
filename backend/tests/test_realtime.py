@@ -12,8 +12,8 @@ from google.transit import gtfs_realtime_pb2 as g
 from app import main
 from app.limits import TTLCache
 from app.positions import MetroData
-from app.realtime import _parse_alerts, _parse_vehicles, _split_languages
-from app.travel import _lines_of_stations, alerts
+from app.realtime import _parse, _parse_alerts, _parse_vehicles, _split_languages
+from app.travel import _lines_of_stations, alerts, journeys
 from tests.conftest import NOW
 
 
@@ -348,3 +348,44 @@ def test_estimate_never_wraps_to_the_far_terminus():
     # RT can make arr[0] later than dep[0]; times[-1] must not be used.
     times = [(100.0, 50.0, 0.0, 0), (200.0, 200.0, 1000.0, 0), (300.0, 300.0, 2000.0, 0)]
     assert MetroData._estimate(times, 75.0) == ("dwelling", 0, 0.0, 0.0)
+
+
+# --- NO_DATA: an update that says there is no prediction -----------------------
+
+_Stop = g.TripUpdate.StopTimeUpdate
+
+
+def _load_update(metro, rt, relationships, delay=0):
+    feed = g.FeedMessage()
+    feed.header.gtfs_realtime_version = "2.0"
+    feed.header.timestamp = int(NOW)
+    tu = feed.entity.add(id="1").trip_update
+    tu.trip.trip_id = "50f0"
+    tu.trip.start_date = "20261022"
+    for seq, relationship in enumerate(relationships, start=1):
+        u = tu.stop_time_update.add(stop_sequence=seq, schedule_relationship=relationship)
+        u.arrival.delay = u.departure.delay = delay
+    rt.trip_updates, rt.cancelled, _ = _parse(feed.SerializeToString(), set(metro.trips))
+
+
+def _shown_as_live(metro, rt):
+    board = next(d for d in metro.departures("A", rt, now=NOW, limit=50) if d["trip_id"] == "50f0")
+    leg = next(leg for j in journeys(metro, rt, "A", "C", now=NOW) for leg in j["legs"] if leg["trip_id"] == "50f0")
+    train = _train(metro, rt, NOW + 60)
+    return board["realtime"], leg["realtime"], train.realtime, train.confidence
+
+
+def test_a_trip_without_a_prediction_is_not_called_live(metro, rt):
+    _load_update(metro, rt, [_Stop.NO_DATA] * 3)
+    assert _shown_as_live(metro, rt) == (False, False, False, "schedule")
+
+
+def test_a_trip_with_a_prediction_for_some_stops_is_live(metro, rt):
+    _load_update(metro, rt, [_Stop.SCHEDULED, _Stop.SCHEDULED, _Stop.NO_DATA])
+    assert _shown_as_live(metro, rt) == (True, True, True, "live")
+
+
+def test_only_the_label_changes_not_the_times(metro, rt):
+    _load_update(metro, rt, [_Stop.NO_DATA] * 3, delay=120)
+    board = next(d for d in metro.departures("A", rt, now=NOW, limit=50) if d["trip_id"] == "50f0")
+    assert board["departure_ts"] == NOW + 120 and board["realtime"] is False

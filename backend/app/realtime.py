@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 class RealtimeState:
     def __init__(self) -> None:
-        # trip_id -> {"stops": {stop_seq -> {"arr", "dep", "delay", "skipped"}}, "ts"}
+        # trip_id -> {"stops": {stop_seq -> {"arr", "dep", "delay", "skipped"}}, "ts", "no_data"}
         self.trip_updates: Dict[str, dict] = {}
         # trip_id -> service dates (YYYYMMDD) it is cancelled on; "" = every date
         # (no start_date in the update). Kept apart from trip_updates so a
@@ -81,8 +81,16 @@ STALE_AFTER_S = 180
 state = RealtimeState()
 
 
+def has_prediction(rt_trip: Optional[dict]) -> bool:
+    """May this run be called live? Not without an update, nor when the feed
+    says it has no prediction for any of its stops (NO_DATA): common for a
+    metro that has yet to leave."""
+    return rt_trip is not None and not rt_trip.get("no_data")
+
+
 _CANCELED = gtfs_realtime_pb2.TripDescriptor.CANCELED
 _SKIPPED = gtfs_realtime_pb2.TripUpdate.StopTimeUpdate.SKIPPED
+_NO_DATA = gtfs_realtime_pb2.TripUpdate.StopTimeUpdate.NO_DATA
 _STOPPED_AT = gtfs_realtime_pb2.VehiclePosition.STOPPED_AT
 _Cause = gtfs_realtime_pb2.Alert.Cause
 _Effect = gtfs_realtime_pb2.Alert.Effect
@@ -130,6 +138,7 @@ def _parse(feed_bytes: bytes, metro_trip_ids: set) -> Tuple[Dict[str, dict], Dic
             updates[trip_id] = {
                 "stops": stops,
                 "ts": tu.timestamp or feed.header.timestamp,
+                "no_data": all(s.schedule_relationship == _NO_DATA for s in tu.stop_time_update),
             }
     return updates, cancelled, feed.header.timestamp
 

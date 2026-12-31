@@ -115,6 +115,32 @@ def test_journeys_skip_cancelled_runs(metro, rt):
     assert hhmm(js[0]["departure_ts"]) == "12:10"
 
 
+def _skips(rt, trip_id, seq):
+    rec = {"arr": None, "dep": None, "delay": 0}
+    rt.trip_updates[trip_id] = {"stops": {n: {**rec, "skipped": n == seq} for n in (1, 2, 3)}, "ts": NOW}
+
+
+def test_no_trip_to_a_station_the_metro_skips(metro, rt):
+    _skips(rt, "50f0", 3)  # the 12:00 from A does not call at C
+    js = travel.journeys(metro, rt, "A", "C", now=NOW)
+    assert js and all(leg["trip_id"] != "50f0" for j in js for leg in j["legs"])
+    # It still calls at B.
+    assert travel.journeys(metro, rt, "A", "B", now=NOW)[0]["legs"][0]["trip_id"] == "50f0"
+
+
+def test_no_change_at_a_station_the_metro_skips(metro, rt):
+    _skips(rt, "50f0", 2)  # the 12:00 from A passes B, where you change for E
+    js = travel.journeys(metro, rt, "A", "E", now=NOW)
+    assert js and all(leg["trip_id"] != "50f0" for j in js for leg in j["legs"])
+
+
+def test_the_second_metro_must_stop_at_the_destination_too(metro, rt):
+    first = travel.journeys(metro, rt, "A", "E", now=NOW)[0]["legs"][1]["trip_id"]
+    _skips(rt, first, 3)
+    js = travel.journeys(metro, rt, "A", "E", now=NOW)
+    assert js and all(leg["trip_id"] != first for j in js for leg in j["legs"])
+
+
 def test_journeys_same_station_is_empty(metro, rt):
     assert travel.journeys(metro, rt, "B", "B", now=NOW) == []
 

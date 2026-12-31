@@ -15,7 +15,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from .config import METRO_LINES
 from .gtfs_static import TZ, service_date_epoch
 from .positions import MetroData
-from .realtime import RealtimeState
+from .realtime import RealtimeState, has_prediction
 
 # A service day runs past midnight (last metros leave around 00:30); before
 # this local hour, "today" for first/last-train purposes is still yesterday.
@@ -131,29 +131,33 @@ def station_info(metro: MetroData, station: str, rt: RealtimeState,
 def _runs_from(metro: MetroData, rt: RealtimeState, station: str, trip_ids,
                start: float, end: float):
     """Runs leaving `station` between start and end: (dep, index, trip_id, t,
-    times). Cancelled runs and skipped calls are left out."""
+    times, live, skipped stop sequences). Cancelled runs and skipped calls are
+    left out."""
     updates = rt.live_updates()
     for trip_id in trip_ids:
         t = metro.trips[trip_id]
         rt_trip = updates.get(trip_id)
         rt_stops = rt_trip["stops"] if rt_trip else {}
+        skipped = {seq for seq, rec in rt_stops.items() if rec.get("skipped")}
         for date in metro.service_dates.get(t["service_id"], []):
             if rt.is_cancelled(trip_id, date) or not metro._may_run(t, date, start, end):
                 continue
             times = None
             for i, (seq, stop_id, *_r) in enumerate(t["stops"][:-1]):
-                if metro.stops[stop_id]["name"] != station or rt_stops.get(seq, {}).get("skipped"):
+                if metro.stops[stop_id]["name"] != station or seq in skipped:
                     continue
                 times = times or metro._effective_times(t, date, rt_trip)
                 dep = times[i][1]
                 if start <= dep <= end:
-                    yield dep, i, trip_id, t, times, rt_trip is not None
+                    yield dep, i, trip_id, t, times, has_prediction(rt_trip), skipped
                 break
 
 
-def _arrival_at(metro: MetroData, t: dict, times, after: int, station: str) -> Optional[int]:
+def _arrival_at(metro: MetroData, t: dict, skipped: set, after: int, station: str) -> Optional[int]:
+    """Index of the first call at `station` after stop `after`; a stop the
+    train skips is no place to get off."""
     for j in range(after + 1, len(t["stops"])):
-        if metro.stops[t["stops"][j][1]]["name"] == station:
+        if metro.stops[t["stops"][j][1]]["name"] == station and t["stops"][j][0] not in skipped:
             return j
     return None
 
@@ -190,20 +194,20 @@ def journeys(metro: MetroData, rt: RealtimeState, origin: str, dest: str,
         if station not in onward:
             ids = set(by_station.get(station, ())) & set(by_station.get(dest, ()))
             rows = []
-            for dep, i, trip_id, t, times, live in _runs_from(
+            for dep, i, trip_id, t, times, live, skipped in _runs_from(
                 metro, rt, station, ids, now, now + JOURNEY_HORIZON_S + TRANSFER_SLACK_S,
             ):
-                j = _arrival_at(metro, t, times, i, dest)
+                j = _arrival_at(metro, t, skipped, i, dest)
                 if j is not None:
                     rows.append((dep, _leg(metro, t, trip_id, times, i, j, live)))
             rows.sort(key=lambda r: r[0])
             onward[station] = rows
         return onward[station]
 
-    for dep, i, trip_id, t, times, live in _runs_from(
+    for dep, i, trip_id, t, times, live, skipped in _runs_from(
         metro, rt, origin, by_station.get(origin, ()), now - 30, now + JOURNEY_HORIZON_S,
     ):
-        j = _arrival_at(metro, t, times, i, dest)
+        j = _arrival_at(metro, t, skipped, i, dest)
         if j is not None:
             leg = _leg(metro, t, trip_id, times, i, j, live)
             options.append({"legs": [leg]})
@@ -211,7 +215,7 @@ def journeys(metro: MetroData, rt: RealtimeState, origin: str, dest: str,
         best = None
         for k in range(i + 1, len(t["stops"])):
             transfer = metro.stops[t["stops"][k][1]]["name"]
-            if transfer == origin:
+            if transfer == origin or t["stops"][k][0] in skipped:
                 continue
             arrive = times[k][0]
             for dep2, leg2 in onward_from(transfer):

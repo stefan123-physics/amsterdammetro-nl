@@ -35,6 +35,7 @@ For planned works that GVB announces on its site but not (yet) in its live messa
   "stations": [],
   "header": { "nl": "…", "en": "…" },
   "description": null,
+  "gvb_words": [["testweekend", "proefweekend"], ["53"]],
   "effect": "MODIFIED_SERVICE",
   "source_url": "https://www.gvb.nl/…",
   "added": "2026-11-14"
@@ -45,6 +46,7 @@ For planned works that GVB announces on its site but not (yet) in its live messa
 - `lines`: the lines it concerns. With no `stations`, it is about the whole line(s).
 - `stations`: full station names as in the timetable (`"Amsterdam, Waterlooplein"`), for a notice about some stations only.
 - `header`: Dutch and English, short. Say only what GVB says; point riders to GVB for the details.
+- `gvb_words` (optional): keeps the same news from showing twice once GVB posts it too. Groups of Dutch words; the notice is left out while **one** GVB message in force has a word from **every** group. Name every fact riders would miss, such as the day, the last train and the restart. That message must also be in both languages, name all the notice's lines and show at every station the notice shows at. Messages about a lift never count. In doubt both show: a repeat is better than a missing message. Without `gvb_words` a notice always shows.
 - `source_url`: where GVB announced it. Required, so every notice can be checked.
 - Remove a notice some time after it ends; an expired one is ignored but clutters the file.
 

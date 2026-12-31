@@ -3,6 +3,8 @@ notices set by hand in app/notices.json (docs/service-notices.md)."""
 import json
 from datetime import datetime
 
+import pytest
+
 from app.config import METRO_LINES
 from app.gtfs_static import TZ
 from app.positions import MetroData
@@ -98,6 +100,90 @@ def test_the_real_notices_file_is_valid():
         assert n["header"]["nl"].strip() and n["header"]["en"].strip(), n["id"]
         assert set(n.get("lines", [])) <= set(METRO_LINES), n["id"]
         assert n.get("source_url", "").startswith("https://"), "say where the notice comes from"
+        for group in n.get("gvb_words", []):
+            # An empty group never matches, an empty word always does.
+            assert isinstance(group, list) and group and all(w.strip() for w in group), n["id"]
+
+
+# --- the same news from GVB and from us ----------------------------------------
+
+NEW_YEAR = _notice(id="ny", lines=["50", "52"], gvb_words=[["oudejaar", "oud en nieuw"], ["20.00", "20:00"]])
+SAME_NEWS = "Oudejaarsdag: de metro rijdt tot 20.00 uur."
+
+
+def _posted(text=SAME_NEWS, **kw):
+    a = {
+        "id": "KV15:GVB:1", "header": {"nl": text, "en": "New Year's Eve: until 20:00."},
+        "description": {"nl": text, "en": None}, "route_ids": ["r50", "r52"], "stop_ids": [],
+        "periods": [(NOW - 60, NOW + 3600)], "effect": "OTHER_EFFECT",
+    }
+    a.update(kw)
+    return a
+
+
+def _shown(metro, messages, notice=NEW_YEAR):
+    rt = RealtimeState()
+    rt.alerts = messages
+    return sorted(a["source"] for a in alerts(metro, rt, now=NOW, notices=[notice]))
+
+
+def test_our_notice_steps_aside_for_the_same_news_from_posted(metro):
+    assert _shown(metro, []) == ["site"]
+    assert _shown(metro, [_posted()]) == ["gvb"]
+    # The words may be split over GVB's title and text, in any case.
+    split = _posted("OUD EN NIEUW", description={"nl": "Metro tot 20:00 uur.", "en": None})
+    assert _shown(metro, [split]) == ["gvb"]
+    # GVB naming every stop of the lines is about the whole lines too.
+    stops = [s + l + "f" for l, names in (("50", "ABC"), ("52", "BDE")) for s in names]
+    assert _shown(metro, [_posted(stop_ids=stops)]) == ["gvb"]
+
+
+@pytest.mark.parametrize("message", [
+    pytest.param(_posted(effect="ACCESSIBILITY_ISSUE"), id="a lift message, whatever it says"),
+    pytest.param(_posted(SAME_NEWS + " Lift buiten gebruik."), id="a lift message without its effect"),
+    pytest.param(_posted("Rituitval door technisch defect."), id="another disruption on the same lines"),
+    pytest.param(_posted("Oudejaarsdag: fijne jaarwisseling."), id="only one of the facts"),
+    pytest.param(_posted("Metro rijdt tot 20.00 uur door een defect."), id="only the time"),
+    pytest.param(_posted(route_ids=["r50"]), id="only one of the lines"),
+    pytest.param(_posted(route_ids=[], stop_ids=[]), id="no lines at all"),
+    pytest.param(_posted(stop_ids=["A50f"]), id="shown at one station only"),
+    pytest.param(_posted(header={"nl": SAME_NEWS, "en": None}), id="Dutch only"),
+])
+def test_any_doubt_shows_both(metro, message):
+    rt = RealtimeState()
+    rt.alerts = [message]
+    out = alerts(metro, rt, now=NOW, notices=[NEW_YEAR])
+    assert "site:ny" in [a["id"] for a in out]
+
+
+def test_two_messages_with_half_the_news_each_do_not_hide_it(metro):
+    half = [_posted("Oudejaarsdag: houd rekening met drukte.", id="1"), _posted("Metro tot 20.00 uur.", id="2")]
+    assert _shown(metro, half) == ["gvb", "gvb", "site"]
+
+
+def test_our_notice_is_there_before_and_after_gvbs_message(metro):
+    assert _shown(metro, [_posted(periods=[(NOW + 60, NOW + 3600)])]) == ["site"]
+    assert _shown(metro, [_posted(periods=[(NOW - 3600, NOW - 60)])]) == ["site"]
+
+
+def test_a_notice_without_words_always_shows(metro):
+    plain = {k: v for k, v in NEW_YEAR.items() if k != "gvb_words"}
+    assert _shown(metro, [_posted()], plain) == ["gvb", "site"]
+
+
+def test_a_station_notice_steps_aside_only_for_a_message_at_that_station(metro):
+    n = _notice(stations=["A"], gvb_words=[["gesloten"]])
+    closed = "Station gesloten."
+    assert _shown(metro, [_posted(closed, stop_ids=["A50f"])], n) == ["gvb"]
+    assert _shown(metro, [_posted(closed, stop_ids=["C50f"])], n) == ["gvb", "site"]
+
+
+def test_each_real_notice_is_recognised_in_its_own_words():
+    # Otherwise its gvb_words could never match GVB's version of the news.
+    for n in load_notices():
+        text = f"{n['header']['nl']} {(n.get('description') or {}).get('nl', '')}".lower()
+        for group in n.get("gvb_words", []):
+            assert any(w.lower() in text for w in group), (n["id"], group)
 
 
 def _gvb(line_route: str, effect: str = "UNKNOWN_EFFECT") -> dict:

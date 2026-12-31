@@ -10,7 +10,7 @@ import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .config import METRO_LINES
 from .gtfs_static import TZ, service_date_epoch
@@ -295,8 +295,29 @@ def _local_epoch(iso: str) -> int:
     return int(datetime.fromisoformat(iso).replace(tzinfo=TZ).timestamp())
 
 
-def site_notices(notices: List[dict], now: float) -> List[dict]:
-    """Hand-set notices in force now, shaped like GVB's alerts."""
+def _says_it_all(gvb: dict, notice: dict, words: List[List[str]]) -> bool:
+    """Does this GVB message make a hand-set notice a repeat? Only if nobody
+    loses anything without the notice: the message has a word from every group
+    in `words`, both languages, all of the notice's lines, and shows at every
+    station the notice shows at. A repeat is better than a missing message, so
+    any doubt is a no."""
+    if not words or gvb["effect"] == "ACCESSIBILITY_ISSUE" or not gvb["header"].get("en"):
+        return False
+    text = " ".join((part or {}).get("nl") or "" for part in (gvb["header"], gvb["description"])).lower()
+    everywhere = not gvb["stations"] or gvb["whole_line"]
+    at_its_stations = bool(notice["stations"]) and set(notice["stations"]) <= set(gvb["stations"])
+    return (
+        # Some lift messages may come without the effect above.
+        "lift" not in text
+        and all(any(w.lower() in text for w in group) for group in words)
+        and set(notice["lines"]) <= set(gvb["lines"])
+        and (everywhere or at_its_stations)
+    )
+
+
+def site_notices(notices: List[dict], now: float, gvb: Sequence[dict] = ()) -> List[dict]:
+    """Hand-set notices in force now, shaped like GVB's alerts. One whose
+    `gvb_words` are all in one of GVB's messages in force (`gvb`) is left out."""
     out = []
     for n in notices:
         start, end = _local_epoch(n["start"]), _local_epoch(n["end"])
@@ -304,7 +325,7 @@ def site_notices(notices: List[dict], now: float) -> List[dict]:
             continue
         lines = sorted(l for l in n.get("lines", []) if l in METRO_LINES)
         stations = sorted(n.get("stations", []))
-        out.append({
+        notice = {
             "id": f"site:{n['id']}",
             "header": n["header"],
             "description": n.get("description"),
@@ -315,7 +336,9 @@ def site_notices(notices: List[dict], now: float) -> List[dict]:
             "end_ts": end,
             "effect": n.get("effect", "OTHER_EFFECT"),
             "source": "site",
-        })
+        }
+        if not any(_says_it_all(a, notice, n.get("gvb_words", [])) for a in gvb):
+            out.append(notice)
     return out
 
 
@@ -423,8 +446,9 @@ def alerts(
     # weekend messages name the line, with no usable effect), the timetable's
     # "does not run today" would only repeat it. Lift messages don't count.
     gvb_lines = {l for a in out if a["effect"] != "ACCESSIBILITY_ISSUE" for l in a["lines"]}
-    out += [a for a in lines_not_running(metro, now) if a["lines"][0] not in gvb_lines]
-    out += site_notices(load_notices() if notices is None else notices, now)
+    ours = [a for a in lines_not_running(metro, now) if a["lines"][0] not in gvb_lines]
+    ours += site_notices(load_notices() if notices is None else notices, now, gvb=out)
+    out += ours
     # Line-wide first, then by line, so a network-wide failure leads.
     out.sort(key=lambda x: (bool(x["stations"]), x["lines"], x["id"]))
     return out

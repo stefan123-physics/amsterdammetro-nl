@@ -1,6 +1,9 @@
-# Forced Dependabot check: 2026-11-11T10:54:48Z
 # Dependabot version updates — runs every Saturday.
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# Small updates merge themselves once the tests pass, and go live. The cooldown
+# waits 7 days first: a hacked release is usually found and pulled by then.
+# Security updates do not wait.
 
 version: 2
 updates:
@@ -9,6 +12,8 @@ updates:
     schedule:
       interval: weekly
       day: saturday
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       npm-minor-patch:
@@ -23,6 +28,8 @@ updates:
     schedule:
       interval: weekly
       day: saturday
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       pip-minor-patch:
@@ -37,6 +44,8 @@ updates:
     schedule:
       interval: weekly
       day: saturday
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       actions-minor-patch:

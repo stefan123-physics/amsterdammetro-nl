@@ -570,6 +570,8 @@ export function MetroMap({
     setVeil({ on: true, color: backdropColor });
     const id = setTimeout(() => setApplied(next), VEIL_IN_MS);
     return () => clearTimeout(id);
+    // Only a newly picked style starts the fade; the rest is read, not tracked.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [targetStyleUrl, targetTheme]);
 
   useEffect(() => {
@@ -584,6 +586,7 @@ export function MetroMap({
       clearTimeout(id);
     };
     // Re-armed per applied style only; veil.on is read, not tracked.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [styleUrl]);
 
   const t = MAP_THEME[theme];
@@ -800,7 +803,7 @@ export function MetroMap({
         });
       }
     }
-  }, [addBuildings, hidePois]);
+  }, [addBuildings, hidePois, setShowLabels]);
 
   // A switch between full and lite after load: the buildings follow.
   // Not on the first load itself, which handleLoad sets up (buildings after
@@ -1023,6 +1026,8 @@ export function MetroMap({
       clearInterval(id);
       map.off("dragstart", stop);
     };
+    // laneShape is new each render, but only its laneRefs matter, listed here.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [followedTrainId, trains, shapes, visibleLines, onStopFollow, laneRefs, paused]);
 
   // Memoised: a fresh array every render (30 a second, from the train clock)

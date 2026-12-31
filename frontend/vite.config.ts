@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
-import { ROUTE_PAGES, STATION_PAGES, routeDir, routeHtml, sitemapXml, stationHtml } from "./src/seo/routeHtml";
-import { MODEL, NOT_FOUND_BOOT, notFoundHtml } from "./src/seo/notFound";
-import { securityHeaders } from "./src/securityHeaders";
+import { ROUTE_PAGES, STATION_PAGES, routeDir, routeHtml, sitemapXml, stationHtml } from "./src/seo/routeHtml.ts";
+import { MODEL, NOT_FOUND_BOOT, notFoundHtml } from "./src/seo/notFound.ts";
+import { securityHeaders } from "./src/securityHeaders.ts";
 
 /** After the build, write dist/<page>/index.html for every page besides the
  *  Dutch homepage (reisinfo, privacy, en, en/reisinfo, en/privacy, and each

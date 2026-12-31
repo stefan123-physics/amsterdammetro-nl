@@ -95,6 +95,8 @@ vi.mock("react-map-gl/maplibre", () => ({
   // Hands MetroMap the fake map, then reports it loaded, as react-map-gl does.
   Map: forwardRef(function FakeMap(props: { onLoad?: () => void; onClick?: () => void; pixelRatio?: number; children?: React.ReactNode }, ref) {
     useImperativeHandle(ref, () => ({ getMap: () => map }));
+    // Once, as the real map does.
+    // oxlint-disable-next-line react/exhaustive-deps
     useEffect(() => props.onLoad?.(), []);
     return <div data-testid="map" data-ratio={props.pixelRatio} onClick={props.onClick}>{props.children}</div>;
   }),

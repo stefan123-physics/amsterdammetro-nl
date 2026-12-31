@@ -32,7 +32,7 @@ describe("site icons", () => {
     for (const href of [...INDEX.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="\/([^"]+)"/g)].map((m) => m[1])) {
       expect(existsSync(join(PUBLIC, href)), href).toBe(true);
     }
-    const manifest = JSON.parse(readFileSync(join(PUBLIC, "manifest.webmanifest"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(PUBLIC, "manifest.json"), "utf8"));
     for (const icon of manifest.icons) expect(existsSync(join(PUBLIC, icon.src.slice(1))), icon.src).toBe(true);
     expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(["192x192", "512x512"]);
   });

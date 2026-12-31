@@ -31,20 +31,24 @@ import { carried, carryOver } from "../i18n/translated";
 import { useLang, useT, type Lang } from "../i18n";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { foldedAttribution, relabelControls } from "../mapControls";
+import { twoWayCompass, type Compass } from "../compass";
 
-/** MapLibre's own control labels, which it otherwise only has in English. */
+/** MapLibre's own control labels, which it otherwise only has in English.
+ *  "Compass.Tilt" is ours: the compass once the map is flat (src/compass.ts). */
 const MAP_LOCALE: Record<Lang, Record<string, string>> = {
   nl: {
     "NavigationControl.ZoomIn": "Inzoomen",
     "NavigationControl.ZoomOut": "Uitzoomen",
-    "NavigationControl.ResetBearing": "Kaart recht zetten (noord boven)",
+    "NavigationControl.ResetBearing": "Kaart recht van boven (noord boven)",
+    "Compass.Tilt": "Terug naar schuine kaart",
     "AttributionControl.ToggleAttribution": "Bronvermelding tonen",
     "Map.Title": "Interactieve kaart met live metro's",
   },
   en: {
     "NavigationControl.ZoomIn": "Zoom in",
     "NavigationControl.ZoomOut": "Zoom out",
-    "NavigationControl.ResetBearing": "Reset map to north",
+    "NavigationControl.ResetBearing": "View from above (north up)",
+    "Compass.Tilt": "Back to tilted map",
     "AttributionControl.ToggleAttribution": "Toggle attribution",
     "Map.Title": "Interactive map with live trains",
   },
@@ -454,6 +458,8 @@ export function MetroMap({
   reduceMotionRef.current = reduceMotion;
   const mapRef = useRef<MapRef>(null);
   const deckPickRef = useRef(false);
+  const compassRef = useRef<Compass | null>(null);
+  const relabelRef = useRef<(() => void) | null>(null);
   const qualityRef = useRef(quality);
   qualityRef.current = quality;
   const onSlowRef = useRef(onSlow);
@@ -684,7 +690,11 @@ export function MetroMap({
       if (own.getAttribute("aria-label") !== txt.mapLabel) own.setAttribute("aria-label", txt.mapLabel);
       // MapLibre reads `locale` once, when the map is created: after a
       // language switch its buttons kept the old words. Relabel them here.
-      relabelControls(map.getContainer(), MAP_LOCALE[lang]);
+      const labels = MAP_LOCALE[lang];
+      relabelControls(
+        map.getContainer(),
+        compassRef.current?.willTilt() ? { ...labels, "NavigationControl.ResetBearing": labels["Compass.Tilt"] } : labels,
+      );
       map.getContainer().querySelectorAll("canvas").forEach((c) => {
         if (c === own || c.getAttribute("tabindex") === "-1") return;
         c.setAttribute("tabindex", "-1");
@@ -693,14 +703,28 @@ export function MetroMap({
     };
     apply();
     map.on("idle", apply);
+    relabelRef.current = apply;
     return () => {
       map.off("idle", apply);
     };
   }, [mapReady, txt, lang]);
 
+  // The compass: a click looks straight down, the next one tilts back.
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map || !mapReady) return;
+    const compass = twoWayCompass(map, { pitch: INTRO_END.pitch, bearing: INTRO_END.bearing }, () => relabelRef.current?.());
+    compassRef.current = compass;
+    return () => {
+      compass.remove();
+      compassRef.current = null;
+    };
+  }, [mapReady]);
+
   useEffect(() => {
     const map = mapRef.current?.getMap();
     if (!map || !mapReady || !focusStation) return;
+    compassRef.current?.release();
     const { longitude, latitude } = focusStation.station;
     const view = { center: [longitude, latitude] as [number, number], zoom: Math.max(map.getZoom(), 15.2), pitch: 50 };
     // `essential` flights ignore the OS setting inside MapLibre, so honour it here.
@@ -981,6 +1005,8 @@ export function MetroMap({
       map.easeTo({
         center: [lon, lat],
         zoom: Math.max(map.getZoom(), 14.2),
+        // A compass click mid-follow: this glide would cut its turn off.
+        ...compassRef.current?.heading(),
         duration: 750,
         easing: (x) => x,
       });
@@ -1444,9 +1470,11 @@ export function MetroMap({
           lastView = { longitude, latitude, zoom: z, pitch, bearing };
         }}
         onClick={() => {
-          if (!onMapBackgroundClick) return;
+          // Runs with or without a handler, to forget the pick: the click
+          // that opens a station card has none yet, and a pick left standing
+          // would swallow the next click beside that card.
           setTimeout(() => {
-            if (!deckPickRef.current) onMapBackgroundClick();
+            if (!deckPickRef.current) onMapBackgroundClick?.();
             deckPickRef.current = false;
           }, 0);
         }}

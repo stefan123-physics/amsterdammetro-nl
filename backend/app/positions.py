@@ -16,7 +16,7 @@ from .config import METRO_LINES
 from .corrections import CorrectionLog
 from .gtfs_static import TZ, service_date_epoch
 from .models import Line, StationOut, TrainOut
-from .realtime import RealtimeState
+from .realtime import RealtimeState, has_prediction
 
 logger = logging.getLogger(__name__)
 
@@ -425,7 +425,7 @@ class MetroData:
                                 "headsign": t["headsign"],
                                 "departure_ts": int(dep),
                                 "delay_s": delay,
-                                "realtime": rt_trip is not None and not cancelled,
+                                "realtime": has_prediction(rt_trip) and not cancelled,
                                 "scheduled_ts": int(base + t["stops"][i][3]),
                                 "stop_id": stop_id,
                                 "platform": self.stops[stop_id].get("platform"),
@@ -613,8 +613,8 @@ class MetroData:
             bearing=bearing, distance_m=d, speed_m_s=speed,
             shape_id=t["shape_id"], headsign=t["headsign"],
             delay_s=times[i][3], status=status,
-            final_arrival_ts=int(max(times[-1][0], times[i][0] - shift)), realtime=rt_trip is not None,
-            confidence="confirmed" if confirmed else "live" if rt_trip is not None else "schedule",
+            final_arrival_ts=int(max(times[-1][0], times[i][0] - shift)), realtime=has_prediction(rt_trip),
+            confidence="confirmed" if confirmed else "live" if has_prediction(rt_trip) else "schedule",
             seen_station=self.stops[seen["stop_id"]]["name"] if seen and seen["stop_id"] in self.stops else None,
             seen_status=seen["status"] if seen else None,
             seen_ts=int(seen["ts"]) if seen else None,

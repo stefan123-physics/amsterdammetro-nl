@@ -55,7 +55,7 @@ The caveat is that the branch is only as wide as `dep - arr`. GVB metro stop_tim
 
 ### 3. `realtime` is per-trip, not per-stop
 
-`TrainOut.realtime` is set from `rt_trip is not None`. A trip whose realtime record covers only stops 1-3 still reports `realtime: true` at stop 18, where the position rests on static schedule plus a stale delay propagated by `_effective_times()`.
+`TrainOut.realtime` is set from `has_prediction()`: there is an update, and it does not say `NO_DATA` for every stop. A trip whose realtime record covers only stops 1-3 still reports `realtime: true` at stop 18, where the position rests on static schedule plus a stale delay propagated by `_effective_times()`.
 
 Nothing downstream corrects for this. `MetroMap.tsx` uses only `delay_s`, to tint delayed trains; the per-train `status` and `realtime` fields are not read at all, and `LiveBadge` reports feed-level `is_live` rather than per-train confidence. Every train on the map currently renders as equally certain.
 

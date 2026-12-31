@@ -192,7 +192,7 @@ describe("SearchBox on touch screens", () => {
     const onStation = vi.fn();
     render(<SearchBox label="Van station" placeholder="Vertrekstation" stations={STATIONS} lineIds={LINES} colorOf={colorOf} mode="station" onStation={onStation} />);
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Van station" }));
+    await userEvent.click(screen.getByRole("button", { name: "Van station: Vertrekstation" }));
     const sheet = screen.getByRole("dialog", { name: "Van station" });
     expect(within(sheet).getAllByRole("option")).toHaveLength(STATIONS.length);
     expect(within(sheet).getByRole("combobox")).not.toHaveFocus();
@@ -202,10 +202,22 @@ describe("SearchBox on touch screens", () => {
     vi.unstubAllGlobals();
   });
 
+  it("is named after its label and the words on it, the chosen station included", () => {
+    vi.stubGlobal("matchMedia", vi.fn((q: string) => ({ matches: q.includes("coarse"), addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const ui = (value?: string) => (
+      <SearchBox label="Van station" placeholder="Vertrekstation" value={value} stations={STATIONS} lineIds={LINES} colorOf={colorOf} mode="station" onStation={vi.fn()} />
+    );
+    const { rerender } = render(ui());
+    expect(screen.getByRole("button")).toHaveAccessibleName("Van station: Vertrekstation");
+    rerender(ui("Amsterdam, Noord"));
+    expect(screen.getByRole("button")).toHaveAccessibleName("Van station: Noord");
+    vi.unstubAllGlobals();
+  });
+
   it("closes with the close button", async () => {
     vi.stubGlobal("matchMedia", vi.fn((q: string) => ({ matches: q.includes("coarse"), addEventListener: vi.fn(), removeEventListener: vi.fn() })));
     render(<SearchBox label="Naar station" placeholder="Aankomststation" stations={STATIONS} lineIds={LINES} colorOf={colorOf} mode="station" onStation={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Naar station" }));
+    await userEvent.click(screen.getByRole("button", { name: "Naar station: Aankomststation" }));
     await userEvent.click(screen.getByRole("button", { name: "Sluiten" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     vi.unstubAllGlobals();

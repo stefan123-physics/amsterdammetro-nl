@@ -752,6 +752,14 @@ describe("JourneyPlanner", () => {
     expect(routeKeyOf(journey(3, 30, 0).legs)).not.toBe(routeKeyOf(journey(3, 30, 1).legs));
   });
 
+  it("shows the trip's start on the board when an option is picked", async () => {
+    const props = renderPlanner([journey(2, 20, 0), journey(8, 20, 0)]);
+    const options = await screen.findAllByRole("button", { pressed: false });
+    expect(props.onFrom).not.toHaveBeenCalled(); // only looking changes nothing
+    await userEvent.click(options.find((b) => b.textContent?.includes("→"))!);
+    expect(props.onFrom).toHaveBeenCalledWith(byName("Amsterdam, Noord"));
+  });
+
   it("follows the option the visitor picks", async () => {
     const onRoute = vi.fn();
     renderPlanner([journey(3, 30, 1), journey(8, 25, 0)], onRoute);

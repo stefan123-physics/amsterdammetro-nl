@@ -140,11 +140,12 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
                 niet.
               </li>
               <li>
-                <strong>Plek op de kaart (sessionStorage):</strong> Verlaat u de pagina, dan
-                onthoudt uw browser welk stuk van de kaart u bekeek. Laadt de pagina opnieuw,
-                bijvoorbeeld omdat uw telefoon haar uit het geheugen wiste, dan opent de kaart daar
-                weer. Dit is de plek op de kaart, niet uw eigen locatie. Uw browser wist dit zodra u
-                het tabblad sluit; wij ontvangen het niet.
+                <strong>Plek op de kaart (sessionStorage):</strong> Staat de pagina op de
+                achtergrond, dan onthoudt uw browser welk stuk van de kaart u bekeek. Wist uw
+                telefoon of browser de pagina uit het geheugen en laadt die opnieuw, dan opent de
+                kaart daar weer. Dit is de plek op de kaart, niet uw eigen locatie. Dit wordt gewist
+                zodra u terugkomt op de pagina, haar ververst of verlaat, en uiterlijk als u het
+                tabblad sluit; wij ontvangen het niet.
               </li>
               <li>
                 <strong>Taalwissel op een vertaalde pagina (sessionStorage):</strong> Laat uw

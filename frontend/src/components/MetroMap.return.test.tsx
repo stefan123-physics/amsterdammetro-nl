@@ -5,7 +5,7 @@ import { MAP_STYLES } from "../theme";
 import { MetroMap } from "./MetroMap";
 
 /**
- * A phone cleared the page in the background and loads it again. MetroMap
+ * The browser cleared the page in the background and loads it again. MetroMap
  * reads the kept view once, when its module loads, so it is put in the tab's
  * storage before that; hence a file of its own.
  */

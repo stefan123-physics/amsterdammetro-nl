@@ -163,7 +163,14 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
   // The picked option, or the next one; a picked train that has left falls
   // back to the next.
   const chosen = upcoming.find((j) => journeyId(j) === picked) ?? upcoming[0] ?? null;
+  // Planning on a trip that was still filled in: its start may not be the
+  // station on the board any more (another one was opened on the map since),
+  // and the board and the map should show where this trip begins.
+  const showStart = () => {
+    if (from) props.onFrom(from);
+  };
   const pick = (j: Journey) => {
+    showStart();
     setPicked(journeyId(j));
     setPicks((n) => n + 1);
   };
@@ -185,7 +192,15 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
       <div className="flex items-stretch gap-1.5">
         <div className="min-w-0 flex-1 space-y-1.5">
           <Picker which="from" value={from} {...props} onPick={props.onFrom} />
-          <Picker which="to" value={to} {...props} onPick={props.onTo} />
+          <Picker
+            which="to"
+            value={to}
+            {...props}
+            onPick={(s) => {
+              props.onTo(s);
+              if (s) showStart();
+            }}
+          />
         </div>
         <button
           type="button"

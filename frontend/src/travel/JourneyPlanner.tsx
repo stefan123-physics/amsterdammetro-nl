@@ -107,6 +107,8 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
   const txt = useTravelT();
   const [journeys, setJourneys] = useState<Journey[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // How many journeys a search found, said once: not again for each refresh.
+  const [found, setFound] = useState<number | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   // Counts picks, so picking again re-applies the route even if its shape
   // did not change (the visitor may have opened another line since).
@@ -122,6 +124,7 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
 
   useEffect(() => {
     setJourneys(null);
+    setFound(null);
     setPicked(null);
     setError(null);
     if (!from || !to || from.name === to.name) return;
@@ -135,6 +138,7 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
         const js = await fetchJourneys(from.name, to.name, 6);
         if (!stop && mine === seq) {
           setJourneys(js);
+          setFound((n) => n ?? js.length);
           setError(null);
         }
       } catch (e) {
@@ -248,12 +252,16 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
           <p className="text-xs text-[#7b2132] dark:text-[#f08a9b]">{txt.sameStation}</p>
         )}
         {from && to && from.name !== to.name && journeys === null && !error && <SkeletonRows rows={3} />}
+        {/* Always here, so screen readers hear what a search brings. */}
+        <div role="status">
+        {Boolean(found) && upcoming.length > 0 && <span className="sr-only">{txt.journeysFound(found!)}</span>}
         {error && <p className="text-xs text-[#7b2132] dark:text-[#f08a9b]">{error}</p>}
         {journeys !== null && upcoming.length === 0 && (
           <p className="text-xs text-[#5b5446] dark:text-[#a9b0c2]">
             {txt.noConnection}
           </p>
         )}
+        </div>
         {props.avoidStairs && upcoming.length > 0 && <LiftSearch journeys={upcoming} />}
         <ol className="space-y-2">
           {upcoming.map((j, i) => {

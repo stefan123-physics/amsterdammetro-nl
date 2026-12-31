@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { X } from "lucide-react";
-import { delayLabel } from "../format";
+import { delayLabel, formatPlaceName } from "../format";
 import { Place } from "./Place";
 import { locale, strings, useLang, useT } from "../i18n";
 import { AnimatedTrain } from "../types";
@@ -121,7 +121,6 @@ export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs
   const txt = useT();
   const lang = useLang();
   const progress = segmentProgress(train, nowMs) * 100;
-  const pct = Math.round(progress);
   const nextMs = train.next_arrival_ts ? train.next_arrival_ts * 1000 : null;
   // An older backend sends no terminus time; the next stop is the best it has.
   const finalMs = train.final_arrival_ts ? train.final_arrival_ts * 1000 : nextMs;
@@ -143,7 +142,9 @@ export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs
   return (
     <div
       ref={cardRef}
-      role="tooltip"
+      data-train-card=""
+      role="group"
+      aria-label={`${txt.line} ${train.line}, ${formatPlaceName(train.headsign ?? "")}`}
       // Opaque, no backdrop blur: the map under it redraws ~30x a second, and
       // re-blurring that every frame is real GPU work on low-end devices.
       className="pointer-events-none absolute z-30 rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 shadow-xl dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
@@ -195,14 +196,14 @@ export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs
         <span
           className={
             train.delay_s > 60
-              ? "text-amber-600 dark:text-amber-400"
-              : "text-emerald-600 dark:text-emerald-400"
+              ? "text-amber-700 dark:text-amber-400"
+              : "text-emerald-700 dark:text-emerald-400"
           }
         >
           <Num>{delayLabel(train.delay_s)}</Num>
         </span>
         {!train.realtime && (
-          <span className="text-gray-400 dark:text-gray-500"> · {txt.scheduledNoRt}</span>
+          <span className="text-gray-500 dark:text-gray-400"> · {txt.scheduledNoRt}</span>
         )}
       </div>
       {train.seen_station && train.seen_ts && (
@@ -224,10 +225,9 @@ export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs
         </div>
         <div
           className="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800"
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
+          // The percentage above says the same; as a progress bar this one,
+          // which never stops moving, would keep some screen readers beeping.
+          aria-hidden
         >
           <div
             className="h-full rounded-full"

@@ -4,7 +4,6 @@ import { fetchDepartures, SlowDown } from "../api";
 import { pollWhileVisible } from "../poll";
 import { strings, useT } from "../i18n";
 import { Place } from "./Place";
-import { formatPlaceName } from "../format";
 import { Departure, Line, ServiceAlert, Station } from "../types";
 import { AlertList, alertsFor } from "./AlertList";
 import { StepFree } from "./StepFree";
@@ -68,9 +67,9 @@ export function DepartureBoard({ station, lines, alerts = [], onClose, onMore, f
   const colorOf = (id: string) => lines.find((l) => l.id === id)?.color ?? "#999";
 
   return (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 max-h-[min(50vh,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white/95 p-3 text-gray-900 shadow-lg backdrop-blur dark:border-gray-800 dark:bg-gray-950/90 dark:text-gray-100 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-h-[min(70vh,28rem)] sm:w-72">
+    <div id="departure-board" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 max-h-[min(50vh,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white/95 p-3 text-gray-900 shadow-lg backdrop-blur dark:border-gray-800 dark:bg-gray-950/90 dark:text-gray-100 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:max-h-[min(70vh,28rem)] sm:w-72">
       <div className="mb-2 flex items-start justify-between gap-2">
-        <h2 className="min-w-0 text-sm font-bold leading-snug">
+        <h2 tabIndex={-1} className="min-w-0 outline-none text-sm font-bold leading-snug">
           <Place name={station.name} />
         </h2>
         <button
@@ -120,7 +119,6 @@ export function DepartureBoard({ station, lines, alerts = [], onClose, onMore, f
                   ? {
                       type: "button" as const,
                       onClick: () => onFollow?.(d.trip_id),
-                      "aria-label": `${txt.followTrain(d.line, formatPlaceName(d.headsign))}, ${countdown(d.departure_ts, nowMs)}${d.realtime ? "" : `, ${txt.plannedSr}`}`,
                     }
                   : {})}
                 className={`flex min-h-8 w-full items-center justify-between rounded-lg px-2 py-1 text-left text-sm ${
@@ -128,12 +126,18 @@ export function DepartureBoard({ station, lines, alerts = [], onClose, onMore, f
                 }`}
               >
               <span className="flex min-w-0 items-center gap-2">
-                <LineBadge id={d.line} color={colorOf(d.line)} />
+                {/* Read as one sentence: "Volg metro 52 naar Noord, 3 min, 2 min
+                    te laat". In the text rather than an aria-label, which would
+                    hide the rest of the row (the delay) from screen readers. */}
+                {canFollow && <span className="sr-only">{txt.followMetro}</span>}{" "}
+                <LineBadge id={d.line} color={colorOf(d.line)} />{" "}
+                <span className="sr-only">{txt.towardsPlace}</span>{" "}
                 <span className="truncate text-gray-800 dark:text-gray-200">
                   <Place name={d.headsign} />
                 </span>
               </span>
               <span className="ml-2 flex shrink-0 items-center gap-1 text-right">
+                <span className="sr-only">,</span>{" "}
                 {d.realtime ? (
                   // Live: the same pulsing dot as the travel page.
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden />
@@ -141,15 +145,22 @@ export function DepartureBoard({ station, lines, alerts = [], onClose, onMore, f
                   <span className="flex items-center gap-0.5 text-[11px] text-gray-500 dark:text-gray-400">
                     <Clock size={11} aria-hidden />
                     <span aria-hidden>{txt.planned}</span>
-                    <span className="sr-only">{txt.plannedSr}</span>
                   </span>
                 )}
                 <span className={`tabular-nums ${d.realtime ? "font-semibold" : "font-normal text-gray-500 dark:text-gray-400"}`}>
                   <Num>{countdown(d.departure_ts, nowMs)}</Num>
                 </span>
+                {!d.realtime && (
+                  <>
+                    <span className="sr-only">,</span>{" "}
+                    <span className="sr-only">{txt.plannedSr}</span>
+                  </>
+                )}
                 {d.delay_s > 60 && (
-                  <span className="ml-1 text-[11px] text-amber-600 dark:text-amber-400">
-                    <Num>{`+${Math.round(d.delay_s / 60)}m`}</Num>
+                  <span className="ml-1 text-[11px] text-amber-700 dark:text-amber-400">
+                    <span aria-hidden><Num>{`+${Math.round(d.delay_s / 60)}m`}</Num></span>
+                    <span className="sr-only">,</span>{" "}
+                    <span className="sr-only">{txt.minutesLate(Math.round(d.delay_s / 60))}</span>
                   </span>
                 )}
               </span>

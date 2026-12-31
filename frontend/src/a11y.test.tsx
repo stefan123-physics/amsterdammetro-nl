@@ -64,7 +64,7 @@ describe("departure card", () => {
     const now = Date.now() / 1000;
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify([
-        { trip_id: "t1", line: "52", headsign: "Amsterdam, Noord", departure_ts: now + 300, delay_s: 0, realtime: true },
+        { trip_id: "t1", line: "52", headsign: "Amsterdam, Noord", departure_ts: now + 300, delay_s: 180, realtime: true },
         { trip_id: "t2", line: "52", headsign: "Amsterdam, Noord", departure_ts: now + 900, delay_s: 0, realtime: true },
       ])),
     );
@@ -72,7 +72,7 @@ describe("departure card", () => {
     render(
       <DepartureBoard station={stations[1]} lines={[]} onClose={() => {}} followable={new Set(["t1"])} onFollow={onFollow} />,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Volg metro 52 naar Noord/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Volg metro 52 naar Noord.*3 min te laat/ }));
     expect(onFollow).toHaveBeenCalledWith("t1");
     // A trip not yet on the map is not offered.
     expect(screen.getAllByRole("button", { name: /Volg metro/ })).toHaveLength(1);

@@ -24,7 +24,7 @@ function StationLink({ name, onStation }: { name: string; onStation: (name: stri
         e.preventDefault();
         onStation(name);
       }}
-      className="underline decoration-[#c4b8a0] underline-offset-2 hover:text-[#1d2433] dark:decoration-[#4e483a] dark:hover:text-[#f3eee2]"
+      className="inline-flex min-h-6 items-center underline decoration-[#c4b8a0] underline-offset-2 hover:text-[#1d2433] dark:decoration-[#4e483a] dark:hover:text-[#f3eee2]"
     >
       <Place name={name} />
     </a>

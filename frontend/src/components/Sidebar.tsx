@@ -70,6 +70,7 @@ export function Sidebar({
         <div className="flex shrink-0 items-center gap-1.5">
           <LanguageToggle className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800" />
           <button
+            id="menu-hide"
             type="button"
             onClick={onClose}
             title={txt.sidebarHide}
@@ -108,6 +109,7 @@ export function Sidebar({
         <label className="mb-4 block">
           <span className="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">{txt.pickStation}</span>
           <select
+            id="station-picker"
             value=""
             onChange={(e) => {
               const s = stations.find((x) => x.name === e.target.value);
@@ -153,13 +155,16 @@ export function Sidebar({
                 }`}
               >
                 <button
+                  type="button"
+                  aria-pressed={on}
                   onClick={() => onToggleLine(line.id)}
                   className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pl-2.5 text-left text-sm transition sm:min-h-0 sm:py-1.5 ${
-                    on ? "" : "opacity-45 hover:opacity-75"
+                    on ? "" : "hover:bg-gray-100 dark:hover:bg-gray-800/50"
                   } ${lineAlerts.length ? "" : "pr-2.5"}`}
                 >
                   <LineBadge id={line.id} color={line.color} />
-                  <span className="min-w-0 flex-1 truncate text-gray-800 dark:text-gray-200">
+                  {/* Off: grey and struck through, not faded, so it stays readable. */}
+                  <span className={`min-w-0 flex-1 truncate ${on ? "text-gray-800 dark:text-gray-200" : "text-gray-500 line-through dark:text-gray-400"}`}>
                     <Place name={line.name} />
                   </span>
                   <span className="w-5 shrink-0 text-right text-xs tabular-nums text-gray-500 dark:text-gray-400">

@@ -491,6 +491,12 @@ describe("JourneyPlanner", () => {
     return props;
   }
 
+  it("tells screen readers how many journeys a search found", async () => {
+    renderPlanner([journey(3, 30, 1), journey(13, 30, 1)]);
+    const region = screen.getAllByRole("status").find((r) => r.textContent === "");
+    expect((await screen.findByText("2 reizen gevonden")).closest('[role="status"]')).toBe(region);
+  });
+
   // A journey between stations checked step-free on GVB's site.
   const via = (a: string, b: string, c: string): Journey => ({
     ...journey(3, 30, 1),

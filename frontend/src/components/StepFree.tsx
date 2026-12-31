@@ -78,7 +78,7 @@ export function StepFree({ station, className = "" }: { station: string; classNa
         // in the link text, so only a success is shown. The hover text never
         // shows on a phone, hence the visible "Gekopieerd".
         onClick={copyTerm}
-        className="inline-flex items-center gap-1 underline decoration-gray-400 underline-offset-2 hover:text-gray-900 dark:hover:text-gray-100"
+        className="inline-flex min-h-6 items-center gap-1 underline decoration-gray-400 underline-offset-2 hover:text-gray-900 dark:hover:text-gray-100"
       >
         {/* The words are translated, the term isn't: it is what GVB's search
             box knows ("Centraal" translated to "Центральний" finds nothing). */}

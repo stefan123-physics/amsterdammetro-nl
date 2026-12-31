@@ -15,6 +15,8 @@ interface TrainPopupProps {
   x: number;
   y: number;
   containerWidth: number;
+  /** Pixels on the left taken by the open menu; the card stays clear of it. */
+  leftInset?: number;
   nowMs: number;
   /** Followed train: a close button that stops following. Hovered trains
    *  omit it; moving the pointer away is enough. */
@@ -117,7 +119,7 @@ function segmentProgress(train: AnimatedTrain, nowMs: number): number {
   return Math.min(Math.max((nowMs / 1000 - start) / (end - start), 0), 1);
 }
 
-export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs, onClose }: TrainPopupProps) {
+export function TrainPopup({ train, lineName, color, x, y, containerWidth, leftInset = 0, nowMs, onClose }: TrainPopupProps) {
   const txt = useT();
   const lang = useLang();
   const progress = segmentProgress(train, nowMs) * 100;
@@ -128,7 +130,7 @@ export function TrainPopup({ train, lineName, color, x, y, containerWidth, nowMs
     const m = Math.max(0, Math.round((ms - nowMs) / 60000));
     return m === 0 ? txt.now : `${m} ${txt.min}`;
   };
-  const left = Math.min(Math.max(x - CARD_W / 2, EDGE_PAD), containerWidth - CARD_W - EDGE_PAD);
+  const left = Math.min(Math.max(x - CARD_W / 2, leftInset + EDGE_PAD), containerWidth - CARD_W - EDGE_PAD);
 
   // Flip below the train when the card no longer fits above it, and only flip
   // back once it fits with room to spare. Height comes from the last frame.

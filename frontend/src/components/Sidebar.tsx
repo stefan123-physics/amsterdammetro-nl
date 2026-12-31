@@ -65,7 +65,9 @@ export function Sidebar({
   const colorOf = (id: string) => lines.find((l) => l.id === id)?.color ?? "#999";
 
   return (
-    <aside className="flex h-full w-full min-w-0 flex-col overflow-hidden border-r border-gray-200 bg-white/95 text-gray-900 backdrop-blur dark:border-gray-800 dark:bg-gray-950/90 dark:text-gray-100 md:w-72">
+    // Opaque, no backdrop blur: the live map under it redraws all the time, and
+    // blurring that on every frame is what made the slide stutter on phones.
+    <aside className="flex h-full w-full min-w-0 flex-col overflow-hidden border-r border-gray-200 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100">
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 pl-[max(1rem,env(safe-area-inset-left))] pr-4 pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="mb-1 flex items-start justify-between gap-2">
         <h1 className="min-w-0 text-base font-bold tracking-tight sm:text-lg">{txt.appName}</h1>

@@ -97,6 +97,22 @@ it.each([
   }
 });
 
+it("the open menu lies over the map; on a wide screen the map keeps its middle clear of it", async () => {
+  await show();
+  expect(mapProps.leftInset).toBe(0);
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  expect(mapProps.leftInset).toBe(288);
+  await userEvent.click(hideButton());
+  expect(mapProps.leftInset).toBe(0);
+});
+
+it("on a phone the menu covers the map, so there is nothing to keep clear", async () => {
+  phone = true;
+  await show();
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  expect(mapProps.leftInset).toBe(0);
+});
+
 it("Escape from the train card moves focus to the map", async () => {
   await show();
   act(() => mapProps.onTrainClick({ id: "t" }));

@@ -76,6 +76,11 @@ function liveRouting(): Plugin {
         const notFound = () => {
           res.statusCode = 404;
           res.setHeader("Content-Type", "text/html; charset=utf-8");
+          // Vite adds preview.headers only to what it serves itself: without
+          // these the 404 page's CSP problems show up on the live site only.
+          for (const [name, value] of Object.entries(server.config.preview.headers)) {
+            if (value !== undefined) res.setHeader(name, value);
+          }
           res.end(readFileSync(join(outDir, "404.html")));
         };
         // Page addresses are plain: letters, digits, dashes, slashes. Anything

@@ -162,3 +162,16 @@ def test_a_late_train_does_not_hide_the_ones_before_it(metro, rt):
     js = travel.journeys(metro, rt, "A", "C", now=NOW, limit=10)
     assert all(leg["arrival_ts"] > leg["departure_ts"] for j in js for leg in j["legs"])
     assert "12:10" in [hhmm(j["departure_ts"]) for j in js]
+
+
+def test_times_halfway_stay_as_the_feed_gives_them(metro, rt):
+    # Seen on line 53, 31 Dec 2026: a delay early in the trip that GVB took back
+    # five minutes later. The stops after it were right all along.
+    rec = {"arr": None, "dep": None, "skipped": False}
+    rt.trip_updates["50f0"] = {
+        "stops": {1: {**rec, "delay": 300}, 2: {**rec, "delay": 0}, 3: {**rec, "delay": 0}},
+        "ts": NOW,
+    }
+    planned = metro._effective_times(metro.trips["50f0"], "20261022", None)
+    times = metro._effective_times(metro.trips["50f0"], "20261022", rt.trip_updates["50f0"])
+    assert times[1:] == planned[1:]

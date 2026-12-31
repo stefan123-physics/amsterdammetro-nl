@@ -231,14 +231,14 @@ describe("MetroMap followed train", () => {
     show(null);
     hoverTrain(b);
     expect(screen.getByRole("tooltip")).toHaveTextContent("Eindpunt B");
-    expect(screen.queryByRole("button", { name: "Stop met volgen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Stop met volgen (Esc)" })).toBeNull();
   });
 
   it("keeps the followed train's card and its close button while another train is hovered", () => {
     const { onStopFollow, follow } = show("a");
     hoverTrain(b);
     expect(screen.getByRole("tooltip")).toHaveTextContent("Eindpunt A");
-    screen.getByRole("button", { name: "Stop met volgen" }).click();
+    screen.getByRole("button", { name: "Stop met volgen (Esc)" }).click();
     expect(onStopFollow).toHaveBeenCalledOnce();
     follow("b"); // clicking the other train switches
     expect(screen.getByRole("tooltip")).toHaveTextContent("Eindpunt B");

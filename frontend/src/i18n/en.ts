@@ -42,7 +42,6 @@ export const en: Dict = {
   platform: "platform",
   stopsLeft: (n: number) => (n === 1 ? "1 stop left" : `${n} stops left`),
   arrivesAt: "Arrives",
-  stopFollow: "Stop following",
   stopFollowTitle: "Stop following (Esc)",
   closeDepartures: "Close departures",
   travelInfo: "Travel info",

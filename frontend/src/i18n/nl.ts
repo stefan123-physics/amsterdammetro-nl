@@ -40,7 +40,6 @@ export const nl = {
   platform: "perron",
   stopsLeft: (n: number) => (n === 1 ? "nog 1 halte" : `nog ${n} haltes`),
   arrivesAt: "Aankomst",
-  stopFollow: "Stop met volgen",
   stopFollowTitle: "Stop met volgen (Esc)",
   closeDepartures: "Vertrektijden sluiten",
   travelInfo: "Reisinformatie",

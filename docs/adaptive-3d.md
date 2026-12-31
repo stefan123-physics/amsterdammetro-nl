@@ -14,13 +14,14 @@ experience on those that can't, without changing what search engines read.
 | Same, but the map can't keep up (median frame over 50 ms while it settles) | First 1 pixel per CSS pixel, then **Light** |
 | No graphics chip (SwiftShader, llvmpipe, Basic Render Driver) | **Full**, like everyone; the frame-rate watch steps down to Light |
 | No WebGL at all | A short note and a button to the travel page |
-| Visitor picked Full or Light in the menu | That, always |
+| Visitor picked Full or Light in the menu | That, always, drawn sharp (up to 2 pixels per CSS pixel) |
 
 **Light** is still the tilted 3D map with the trains and their glow. It
 leaves out the extruded buildings (hidden, so MapLibre skips them when it
-builds tiles) and the motion trails, draws at 1 pixel
-per CSS pixel, updates trains 4 times a second instead of 30, and doesn't
-fade tiles in.
+builds tiles) and the motion trails, updates trains 4 times a second instead
+of 30, and doesn't fade tiles in. When "auto" stepped down to it, it also
+draws at 1 pixel per CSS pixel. Until 31 Dec 2026 it always did, which
+blurred the street names for everyone who picked Light on a good screen.
 
 The frame-rate watch runs only on "auto", for 15 s after the map is ready,
 on the device. Nothing is sent or stored. It never steps back up by itself,

@@ -503,6 +503,14 @@ class MetroData:
             else:
                 arr = sched_arr + delay
                 dep = sched_dep + delay
+            # GVB sometimes leaves the last stop at its planned time while every
+            # stop before it is late: the train would arrive before it left the
+            # stop before. Then it arrives one planned run after leaving there.
+            if times and arr < times[-1][1]:
+                arr = times[-1][1] + (sched_arr - prev_sched_dep)
+                dep = max(dep, arr)
+                delay = int(arr - sched_arr)
+            prev_sched_dep = sched_dep
             times.append((arr, dep, dist, delay))
         return times
 

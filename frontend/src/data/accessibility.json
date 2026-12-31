@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-30",
-  "lift_check": "2026-12-30",
+  "updated": "2026-12-31",
+  "lift_check": "2026-12-31",
   "stations": {
     "Amsterdam, Amstelstation": {
       "step_free": "yes",
@@ -44,12 +44,11 @@
       ]
     },
     "Amsterdam, Centraal Station": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/5424713348",
-      "note": "GVB station pages NL:S:30009500 (metro 51/53/54) and NL:S:30009575 (metro 52) (CHB): Rolstoelvriendelijk, 2026-11-02. Prins Hendrikkade-side lift no longer in GVB's lift faults, 2026-12-30; lift busstation IJzijde–IJhal–metro 52 listed (updated 25 Dec 07:33); set back to yes once it is no longer listed",
+      "note": "GVB station pages NL:S:30009500 (metro 51/53/54) and NL:S:30009575 (metro 52) (CHB): Rolstoelvriendelijk, 2026-12-31; lift busstation IJzijde–IJhal–metro 52 no longer in GVB's lift faults, 2026-12-31",
       "gvb_search": "Centraal",
-      "lift_out": true,
       "gvb_stops": [
         "NL:S:30009500",
         "NL:S:30009575"

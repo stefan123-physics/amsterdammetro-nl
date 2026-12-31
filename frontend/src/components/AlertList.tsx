@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, TriangleAlert } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { AlertIcon } from "./AlertIcon";
 import { type Lang, locale, pick, pickWithLang, useLang, useT } from "../i18n";
 import { ServiceAlert } from "../types";
 import { formatPlaceName } from "../format";
@@ -87,7 +88,7 @@ function CompactAlert({ alert: a }: { alert: ServiceAlert }) {
         aria-expanded={open}
         className="flex w-full items-start gap-1.5 rounded-md px-2 py-1.5 text-left hover:bg-amber-100 dark:hover:bg-amber-900/40"
       >
-        <TriangleAlert size={12} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+        <AlertIcon size={13} className="mt-px" />
         <span className={`min-w-0 flex-1 break-words ${open ? "" : "line-clamp-2"}`} lang={header.lang}>
           {header.text}
         </span>
@@ -138,7 +139,7 @@ export function AlertList({ alerts, colorOf, compact = false, className = "" }: 
             key={a.id}
             className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs leading-snug text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100"
           >
-            <TriangleAlert size={14} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+            <AlertIcon size={16} />
             <div className="min-w-0 flex-1">
               <div className="mb-0.5 flex flex-wrap items-center gap-1">
                 {a.lines.map((l) => (

@@ -1,4 +1,5 @@
-import { Accessibility, Check, Copy, TriangleAlert } from "lucide-react";
+import { Accessibility, Check, Copy } from "lucide-react";
+import { AlertIcon } from "./AlertIcon";
 import { CopyStatus, useCopy } from "./CopyTerm";
 import { useLang, useT } from "../i18n";
 import { GVB_LIFT_FAULTS, StepFree as State, gvbSearch, liftOutSince, shortDate, stepFree } from "../data/accessibility";
@@ -14,8 +15,8 @@ export function StepFreeMark({ station, className = "" }: { station: string; cla
   if (liftOut) {
     const label = txt.liftOut(shortDate(liftOut, lang));
     return (
-      <span title={label} data-lift-out="" className={`inline-flex shrink-0 text-amber-700 dark:text-amber-400 ${className}`}>
-        <TriangleAlert size={12} aria-hidden />
+      <span title={label} data-lift-out="" className={`inline-flex shrink-0 ${className}`}>
+        <AlertIcon size={13} />
         <span className="sr-only">{label}</span>
       </span>
     );
@@ -54,7 +55,7 @@ export function StepFree({ station, className = "" }: { station: string; classNa
       {/* Three states, each with its own look: step-free, a lift out,
           not step-free (which also covers "not confirmed"). */}
       {liftOut ? (
-        <TriangleAlert size={12} className="shrink-0 text-amber-700 dark:text-amber-400" aria-hidden />
+        <AlertIcon size={13} />
       ) : (
         <Accessibility size={12} className={`shrink-0 ${state === "yes" ? "text-emerald-700 dark:text-emerald-400" : ""}`} aria-hidden />
       )}

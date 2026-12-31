@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Accessibility, ArrowDownUp, Clock3, Repeat } from "lucide-react";
+import { AlertIcon } from "../components/AlertIcon";
 import { fetchJourneys, SlowDown } from "../api";
 import {
   GVB_LIFT_FAULTS,
@@ -358,7 +359,7 @@ export function JourneyPlanner(props: JourneyPlannerProps) {
   );
 }
 
-/** A small "!" that unfolds GVB's messages for one option. */
+/** The warning sign, as a button that unfolds GVB's messages for one option. */
 function AlertToggle({ count, open, controls, onToggle }: { count: number; open: boolean; controls: string; onToggle: () => void }) {
   const t = useT();
   return (
@@ -369,9 +370,9 @@ function AlertToggle({ count, open, controls, onToggle }: { count: number; open:
       aria-controls={controls}
       aria-label={`${t.alertsTitle}: ${t.alertsCount(count)}`}
       title={t.alertsCount(count)}
-      className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-amber-700 text-[10px] font-bold leading-none text-white hover:bg-amber-800 dark:bg-amber-400 dark:text-[#111727] dark:hover:bg-amber-300"
+      className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-amber-100 dark:hover:bg-amber-950/60"
     >
-      !
+      <AlertIcon size={16} />
     </button>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ChevronRight, Clock, Landmark, PanelLeftClose, TrainFront, TriangleAlert } from "lucide-react";
+import { ChevronRight, Clock, Landmark, PanelLeftClose, TrainFront } from "lucide-react";
 import { AnimatedTrain, Line, ServiceAlert, Station, Status } from "../types";
+import { AlertIcon } from "./AlertIcon";
 import { AlertList } from "./AlertList";
 import { MapStyle } from "../theme";
 import { StyleSwitcher } from "./StyleSwitcher";
@@ -184,9 +185,9 @@ export function Sidebar({
                     aria-expanded={open}
                     aria-label={`${txt.alertsCount(lineAlerts.length)} · ${txt.line} ${line.id}`}
                     title={txt.alertsCount(lineAlerts.length)}
-                    className="absolute inset-y-0 right-8 flex w-7 items-center justify-center rounded-lg text-amber-600 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-950/60"
+                    className="absolute inset-y-0 right-8 flex w-7 items-center justify-center rounded-lg hover:bg-amber-100 dark:hover:bg-amber-950/60"
                   >
-                    <TriangleAlert size={16} strokeWidth={2.25} fill="currentColor" fillOpacity={0.22} aria-hidden />
+                    <AlertIcon size={16} />
                   </button>
                 )}
               </div>

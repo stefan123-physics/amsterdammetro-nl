@@ -1,8 +1,17 @@
 import { useId } from "react";
+import { Building2, House, WandSparkles, type LucideIcon } from "lucide-react";
 import { useT } from "../i18n";
 import { type Quality, type QualityPref, setQualityPref, useQualityPref } from "../quality";
 
 const OPTIONS: QualityPref[] = ["auto", "full", "lite"];
+
+/** Drawn like the map-style icons above them: tinted, and the light-mode
+ *  shades keep >=3:1 against the gray-100 track. */
+const ICONS: Record<QualityPref, { Icon: LucideIcon; color: string }> = {
+  auto: { Icon: WandSparkles, color: "text-violet-600 dark:text-violet-300" },
+  full: { Icon: Building2, color: "text-blue-600 dark:text-blue-400" },
+  lite: { Icon: House, color: "text-emerald-600 dark:text-emerald-400" },
+};
 
 /**
  * Auto / Full / Light for the 3D map, under the map styles and in the same
@@ -39,6 +48,7 @@ export function QualitySwitch({ quality }: { quality: Quality }) {
         >
           {OPTIONS.map((p) => {
             const on = p === pref;
+            const { Icon, color } = ICONS[p];
             return (
               <button
                 key={p}
@@ -48,13 +58,14 @@ export function QualitySwitch({ quality }: { quality: Quality }) {
                 data-quality={p}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setQualityPref(p)}
-                className={`min-h-9 min-w-0 rounded-lg px-2 text-[11px] font-semibold leading-tight transition ${
+                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-semibold leading-tight transition ${
                   on
                     ? "bg-white text-[#4363D8] shadow-sm ring-2 ring-[#4363D8] dark:bg-gray-800 dark:text-blue-200 dark:ring-[#6b8cff]"
                     : "text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800"
                 }`}
               >
-                {label(p)}
+                <Icon size={18} strokeWidth={2.25} fill="currentColor" fillOpacity={0.22} className={color} aria-hidden />
+                <span className="max-w-full [overflow-wrap:anywhere]">{label(p)}</span>
               </button>
             );
           })}

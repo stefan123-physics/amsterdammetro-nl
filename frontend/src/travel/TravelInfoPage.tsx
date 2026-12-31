@@ -437,15 +437,16 @@ export default function TravelInfoPage({ stations, lines, trains, status, theme,
             })}
           </div>
         </nav>
+        {/* In the masthead, which stays in view: below it, the panel opened at
+            the top of the page, out of sight for anyone who had scrolled. */}
+        {help && (
+          <HelpPanel
+            shortcuts={prefs.shortcuts}
+            onShortcuts={(on) => setPrefs({ ...prefs, shortcuts: on })}
+            onClose={() => setHelp(false)}
+          />
+        )}
       </header>
-
-      {help && (
-        <HelpPanel
-          shortcuts={prefs.shortcuts}
-          onShortcuts={(on) => setPrefs({ ...prefs, shortcuts: on })}
-          onClose={() => setHelp(false)}
-        />
-      )}
 
       <main className="mx-auto grid max-w-[1680px] gap-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:grid-cols-[16.5rem_minmax(0,1fr)_21rem] xl:grid-cols-[17.5rem_minmax(0,1fr)_23rem]">
         <div className={`${showTab("stations")} lg:sticky lg:top-[4.75rem] lg:max-h-[calc(100dvh-5.5rem)] lg:self-start lg:overflow-y-auto`}>
@@ -606,8 +607,9 @@ function HelpPanel(props: { shortcuts: boolean; onShortcuts: (on: boolean) => vo
     ["Esc", txt.keys.back],
   ];
   return (
-    <div className="mx-auto max-w-[1680px] px-3 pt-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-[#d8cfbd] bg-[#fffdf8] px-3 py-2 text-xs dark:border-[#2a3245] dark:bg-[#111727]">
+    // Hangs under the masthead, over the page, which doesn't move for it.
+    <div className="pointer-events-none absolute inset-x-0 top-full mx-auto max-w-[1680px] px-3 pt-2">
+      <div className="pointer-events-auto flex max-h-[50dvh] flex-wrap items-center gap-x-4 gap-y-1 overflow-y-auto rounded-md border border-[#d8cfbd] bg-[#fffdf8] px-3 py-2 text-xs shadow-lg dark:border-[#2a3245] dark:bg-[#111727]">
         <span className="smallcaps font-semibold text-[#7b2132] dark:text-[#c8a951]">{txt.shortcuts}</span>
         {keys.map(([k, v]) => (
           <span key={k}>

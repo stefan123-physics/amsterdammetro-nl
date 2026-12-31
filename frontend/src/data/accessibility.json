@@ -6,7 +6,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4040491812",
-      "note": "GVB station page NL:S:30009514 (CHB, metro 51/53/54): Rolstoelvriendelijk, 2026-11-02",
+      "note": "GVB station page NL:S:30009514 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Amstel",
       "gvb_stops": [
         "NL:S:30009514"
@@ -16,7 +16,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/250222266",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:Q:30007343 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Amstelveenseweg",
       "gvb_stops": [
         "NL:Q:30007343"
@@ -26,7 +26,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4046388677",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, metro 50/54; lift no longer in GVB's lift faults, 2026-10-29",
+      "note": "GVB station page NL:S:30009524 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Bullewijk",
       "gvb_stops": [
         "NL:S:30009524"
@@ -36,7 +36,7 @@
       "step_free": "no",
       "source": "checked",
       "osm": "node/2237721918",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-10-27; lift between street and metro platform in GVB's lift faults since 2026-12-30 (updated 28 Dec 11:33); set back to yes once it is no longer listed",
+      "note": "Lift between street and metro platform in GVB's lift faults since 2026-12-30 (updated 28 Dec 11:33); set back to yes once it is no longer listed. GVB station page NL:Q:30003205 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Vlugtlaan",
       "lift_out": true,
       "gvb_stops": [
@@ -47,7 +47,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5424713348",
-      "note": "GVB station pages NL:S:30009500 (metro 51/53/54) and NL:S:30009575 (metro 52) (CHB): Rolstoelvriendelijk, 2026-12-31; lift busstation IJzijde–IJhal–metro 52 no longer in GVB's lift faults, 2026-12-31",
+      "note": "GVB station pages NL:S:30009500 and NL:S:30009575 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Centraal",
       "gvb_stops": [
         "NL:S:30009500",
@@ -58,27 +58,27 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5737467957",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009581 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "De Pijp",
       "gvb_stops": [
         "NL:S:30009581"
       ]
     },
     "Amsterdam, Europaplein": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/5737467956",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:S:30009583 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Europaplein",
       "gvb_stops": [
         "NL:S:30009583"
       ]
     },
     "Amsterdam, Gaasperplas": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4041642874",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:S:30009550 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Gaasperplas",
       "gvb_stops": [
         "NL:S:30009550"
@@ -88,17 +88,17 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4041662264",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-11-13; lift between street and metro platform no longer in GVB's lift faults, 2026-11-13",
+      "note": "GVB station page NL:S:30009546 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Ganzenhoef",
       "gvb_stops": [
         "NL:S:30009546"
       ]
     },
     "Amsterdam, Gein": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4041640589",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:Q:30009531 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Gein",
       "gvb_stops": [
         "NL:Q:30009531"
@@ -108,7 +108,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4053335995",
-      "note": "GVB station page (CHB), 2026-10-27; OpenStreetMap says limited",
+      "note": "GVB station page NL:Q:30004321 (CHB): Rolstoelvriendelijk, 2026-12-31; OpenStreetMap says limited",
       "gvb_search": "Heemstedestraat",
       "gvb_stops": [
         "NL:Q:30004321"
@@ -118,17 +118,17 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4075987791",
-      "note": "GVB station page (CHB), 2026-10-27; OpenStreetMap says limited",
+      "note": "GVB station page NL:Q:30004319 (CHB): Rolstoelvriendelijk, 2026-12-31; OpenStreetMap says limited",
       "gvb_search": "Sneevlietweg",
       "gvb_stops": [
         "NL:Q:30004319"
       ]
     },
     "Amsterdam, Isolatorweg": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4077313759",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:Q:30002297 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Isolatorweg",
       "gvb_stops": [
         "NL:Q:30002297"
@@ -138,7 +138,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/250224485",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:Q:30003203 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Galenstraat",
       "gvb_stops": [
         "NL:Q:30003203"
@@ -148,7 +148,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4041662265",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009548 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Kraaiennest",
       "gvb_stops": [
         "NL:S:30009548"
@@ -158,7 +158,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4073743506",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009502 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Nieuwmarkt",
       "gvb_stops": [
         "NL:S:30009502"
@@ -168,7 +168,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5737467961",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009571 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Noord",
       "gvb_stops": [
         "NL:S:30009571"
@@ -178,7 +178,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5737467960",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009573 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Noorderpark",
       "gvb_stops": [
         "NL:S:30009573"
@@ -188,7 +188,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/427565080",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-11-13; lift street–platform towards Isolatorweg (track 2 and 4) no longer in GVB's lift faults, 2026-11-13",
+      "note": "GVB station page NL:Q:30009563 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Overamstel",
       "gvb_stops": [
         "NL:Q:30009563"
@@ -198,17 +198,17 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4077313763",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:Q:30004325 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Postjesweg",
       "gvb_stops": [
         "NL:Q:30004325"
       ]
     },
     "Amsterdam, Reigersbos": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4041640590",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:Q:30009529 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Reigersbos",
       "gvb_stops": [
         "NL:Q:30009529"
@@ -218,27 +218,27 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "way/266903916",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009577 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Rokin",
       "gvb_stops": [
         "NL:S:30009577"
       ]
     },
     "Amsterdam, Spaklerweg": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4073693626",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:S:30009518 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Spaklerweg",
       "gvb_stops": [
         "NL:S:30009518"
       ]
     },
     "Amsterdam, Station Bijlmer ArenA": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4005961975",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:Q:30009522 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Bijlmer",
       "gvb_stops": [
         "NL:Q:30009522"
@@ -248,17 +248,17 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/250233810",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009526 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Holendrecht",
       "gvb_stops": [
-        "NL:Q:30000171"
+        "NL:S:30009526"
       ]
     },
     "Amsterdam, Station Lelylaan": {
       "step_free": "yes",
       "source": "checked",
       "osm": "node/14127078780",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-10-27 and 2026-11-07; lift fault gone 2026-11-07",
+      "note": "GVB station page NL:S:30004322 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Lelylaan",
       "gvb_stops": [
         "NL:S:30004322"
@@ -268,7 +268,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5360384018",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:Q:30007404 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "RAI",
       "gvb_stops": [
         "NL:Q:30007404"
@@ -278,7 +278,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5267675296",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30002294 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Sloterdijk",
       "gvb_stops": [
         "NL:S:30002294"
@@ -288,17 +288,17 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5267675295",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30007408 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Station Zuid",
       "gvb_stops": [
         "NL:S:30007408"
       ]
     },
     "Amsterdam, Strandvliet": {
-      "step_free": "no",
+      "step_free": "yes",
       "source": "checked",
       "osm": "node/4046383465",
-      "note": "GVB station page (CHB): niet rolstoelvriendelijk, 2026-10-27",
+      "note": "GVB station page NL:Q:30009521 (CHB): Rolstoelvriendelijk, was niet rolstoelvriendelijk on 2026-10-27; no lift fault; 2026-12-31",
       "gvb_search": "Strandvliet",
       "gvb_stops": [
         "NL:Q:30009521"
@@ -308,7 +308,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/289445435",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:Q:30009517 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Madeweg",
       "gvb_stops": [
         "NL:Q:30009517"
@@ -318,7 +318,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4041664287",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009540 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Venserpolder",
       "gvb_stops": [
         "NL:S:30009540"
@@ -328,7 +328,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/5737467958",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:Q:30009579 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Vijzelgracht",
       "gvb_stops": [
         "NL:Q:30009579"
@@ -338,7 +338,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "way/268782305",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk, 2026-11-13; lift between street and station no longer in GVB's lift faults, 2026-11-13",
+      "note": "GVB station page NL:S:30009508 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Waterlooplein",
       "gvb_stops": [
         "NL:S:30009508"
@@ -348,7 +348,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "way/268998785",
-      "note": "GVB station page (CHB): Rolstoelvriendelijk; lift at exit Stadstimmertuin no longer in GVB's lift faults, 2026-11-01",
+      "note": "GVB station page NL:S:30009510 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Weesperplein",
       "gvb_stops": [
         "NL:S:30009510"
@@ -358,7 +358,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4073693628",
-      "note": "GVB station page NL:S:30009512 (CHB, metro 51/53/54): Rolstoelvriendelijk, 2026-12-30; lift between Grensstraat and the hall no longer in GVB's lift faults, 2026-12-30",
+      "note": "GVB station page NL:S:30009512 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Wibautstraat",
       "gvb_stops": [
         "NL:S:30009512"
@@ -368,7 +368,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/14140826449",
-      "note": "GVB station page NL:S:30009542 (CHB): Rolstoelvriendelijk; lift no longer in GVB's lift faults (listed since Nov 2023), 2026-11-02",
+      "note": "GVB station page NL:S:30009542 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Diemen Zuid",
       "gvb_stops": [
         "NL:S:30009542"
@@ -378,7 +378,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4064153245",
-      "note": "GVB station page (CHB), 2026-10-27",
+      "note": "GVB station page NL:S:30009544 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Stuartweg",
       "gvb_stops": [
         "NL:S:30009544"
@@ -388,7 +388,7 @@
       "step_free": "yes",
       "source": "checked",
       "osm": "node/4041666291",
-      "note": "GVB station page NL:S:30009551 (CHB, metro 50/54): Rolstoelvriendelijk, no lift fault, 2026-11-02",
+      "note": "GVB station page NL:S:30009551 (CHB): Rolstoelvriendelijk, 2026-12-31",
       "gvb_search": "Duivendrecht",
       "gvb_stops": [
         "NL:S:30009551"

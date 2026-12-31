@@ -12,14 +12,13 @@ import {
 } from "../data/accessibility";
 import { StepFree, StepFreeMark } from "./StepFree";
 
-// The card's tests need a station whose lift is out. The real data has none
-// once every lift is repaired, so pin one here.
+// The card's tests need a station whose lift is out and some that are not
+// step-free. The real data may have neither, so these use fixed states.
 const LIFT_OUT = "Amsterdam, Overamstel";
 vi.mock("../data/accessibility.json", async (importOriginal) => {
   const real = (await importOriginal<{ default: typeof import("../data/accessibility.json") }>()).default;
-  const name = "Amsterdam, Overamstel";
-  const stations = { ...real.stations, [name]: { ...real.stations[name], step_free: "no", lift_out: true } };
-  return { default: { ...real, stations } };
+  const { pinnedAccess } = await import("../test/pinnedAccess");
+  return { default: pinnedAccess(real) };
 });
 // The rules below are checked on the real file.
 const accessibility = (await vi.importActual<{ default: typeof import("../data/accessibility.json") }>("../data/accessibility.json")).default;

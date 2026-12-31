@@ -113,6 +113,7 @@ export const en: Dict = {
   hideOnMap: "Hide on the map",
   showOnMap: "Show on the map",
   pickStationPrompt: "Choose a station…",
+  closeStationList: "Close station list",
   textVersion: "Text version: departures and lines",
   followMetro: "Follow metro",
   towardsPlace: "to",

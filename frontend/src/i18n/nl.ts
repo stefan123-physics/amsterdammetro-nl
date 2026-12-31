@@ -111,6 +111,7 @@ export const nl = {
   hideOnMap: "Verberg op de kaart",
   showOnMap: "Toon op de kaart",
   pickStationPrompt: "Kies een station…",
+  closeStationList: "Stationslijst sluiten",
   textVersion: "Tekstversie: vertrektijden en lijnen",
   followMetro: "Volg metro",
   towardsPlace: "naar",

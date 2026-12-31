@@ -8,6 +8,7 @@ import { JourneyPlanner, JourneyPlannerProps, alertsOn, fastestIndex, routeKeyOf
 import { routeStretches } from "./LineDiagram";
 import { SearchBox } from "./SearchBox";
 import { StationBoard, groupByDirection } from "./StationBoard";
+import { TIMETABLE, firstLastAt, kindOfDay } from "../data/firstLast";
 import { StationClock, handAngles } from "./StationClock";
 import { StationIndex } from "./StationIndex";
 import { DEFAULT_PREFS } from "./storage";
@@ -253,6 +254,67 @@ describe("StationBoard", () => {
     const calls = vi.mocked(api.fetchBoard).mock.calls.length;
     await userEvent.click(screen.getByRole("button", { name: "Ververs weer" }));
     await waitFor(() => expect(vi.mocked(api.fetchBoard).mock.calls.length).toBeGreaterThan(calls));
+  });
+
+  it("lists the first and last metro per direction, until the timetable runs out", async () => {
+    vi.mocked(api.fetchBoard).mockResolvedValue([]);
+    const made = Date.parse(`${TIMETABLE.made}T12:00:00Z`);
+    const { props, rerender } = renderBoard({ station: byName("Amsterdam, Rokin"), nowMs: made });
+    await userEvent.click(await screen.findByText("Eerste en laatste metro"));
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(3); // the heading and two directions
+    expect(within(table).getByRole("row", { name: /Noord 5:\d\d – 0:\d\d/ })).toBeInTheDocument();
+    rerender(<StationBoard {...props} nowMs={Date.parse(`${TIMETABLE.validUntil}T12:00:00Z`) + 86_400_000} />);
+    expect(screen.queryByText("Eerste en laatste metro")).toBeNull();
+  });
+
+  // The usual hours from the timetable as epoch seconds on a service day.
+  const at = (day: string, time: string, plusDays = 0) => {
+    const [h, m] = time.split(":").map(Number);
+    return Date.parse(`${day}T00:00:00+01:00`) / 1000 + plusDays * 86400 + h * 3600 + m * 60;
+  };
+  const rokin = (day: string, change: (to: string, first: number, last: number) => [number, number] | null) => ({
+    station: "Amsterdam, Rokin",
+    lines: ["52"],
+    service_day: day.replaceAll("-", ""),
+    directions: firstLastAt("Amsterdam, Rokin", Date.parse("2027-01-15T12:00:00Z")).flatMap((r) => {
+      const kind = r[kindOfDay(day.replaceAll("-", ""))];
+      const times = change(r.to, at(day, kind[0]), at(day, kind[1], 1));
+      return times
+        ? [{ line: "52", headsign: r.to.replace(/^Amsterdam, (Station )?/, ""), first_ts: times[0], last_ts: times[1], headway_min: 6, departures_next_hour: 10, next_stops: [] }]
+        : [];
+    }),
+  });
+
+  it("says when today's first or last metro is not the usual one", async () => {
+    vi.mocked(api.fetchBoard).mockResolvedValue([]);
+    // 31 December: the last metro towards Noord leaves at 20:09.
+    vi.mocked(api.fetchStationInfo).mockResolvedValue(
+      rokin("2027-01-15", (to, first, last) => [first, to.endsWith("Noord") ? at("2027-01-15", "20:09") : last]),
+    );
+    renderBoard({ station: byName("Amsterdam, Rokin"), nowMs: Date.parse("2027-01-15T12:00:00Z") });
+    await userEvent.click(await screen.findByText("vandaag anders"));
+    const today = within(screen.getByRole("table")).getAllByRole("row", { name: /^Vandaag/ });
+    expect(today).toHaveLength(1);
+    expect(today[0]).toHaveTextContent(/^Vandaag5:\d\d – 20:09$/);
+  });
+
+  it("does not on a usual day, nor on Saturday night after midnight", async () => {
+    vi.mocked(api.fetchBoard).mockResolvedValue([]);
+    vi.mocked(api.fetchStationInfo).mockResolvedValue(rokin("2027-01-16", (_to, first, last) => [first, last]));
+    // 00:20 on Sunday: still Saturday's service, so Saturday's column counts.
+    renderBoard({ station: byName("Amsterdam, Rokin"), nowMs: Date.parse("2027-01-16T23:20:00Z") });
+    await screen.findByText("Eerste en laatste metro");
+    await waitFor(() => expect(screen.getAllByText(/Noord/).length).toBeGreaterThan(1)); // today's hours are in
+    expect(screen.queryByText("vandaag anders")).toBeNull();
+  });
+
+  it("points to the board when a direction is not in today's timetable", async () => {
+    vi.mocked(api.fetchBoard).mockResolvedValue([]);
+    vi.mocked(api.fetchStationInfo).mockResolvedValue(rokin("2027-01-15", (to, ...t) => (to.endsWith("Noord") ? null : t)));
+    renderBoard({ station: byName("Amsterdam, Rokin"), nowMs: Date.parse("2027-01-15T12:00:00Z") });
+    await userEvent.click(await screen.findByText("vandaag anders"));
+    expect(screen.getByRole("row", { name: "Vandaag zie de vertrektijden hierboven" })).toBeInTheDocument();
   });
 
   it("with a lift out, names where to board step-free instead, as links", async () => {

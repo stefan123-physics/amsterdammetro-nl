@@ -223,10 +223,11 @@ export function PrivacyPolicy({ onClose }: PrivacyPolicyProps) {
             <ul className="list-disc space-y-2 pl-5">
               <li>
                 <strong>Render Services, Inc.</strong> — cloudhosting voor de API-backend (en
-                statische site). Kan IP-adressen en requestmetadata in logs verwerken. De servers
-                staan in Render&apos;s regio US West (Oregon, Verenigde Staten); verzoeken lopen
-                via het netwerk van Cloudflare, dat Render daarvoor gebruikt. Voor deze doorgifte
-                buiten de EU is Render gecertificeerd onder het EU-VS Data Privacy Framework, en
+                statische site). Kan IP-adressen en requestmetadata in logs verwerken. De
+                API-backend draait in Render&apos;s regio Frankfurt (Duitsland); de website en alle
+                verzoeken lopen via het wereldwijde netwerk van Cloudflare, dat Render daarvoor
+                gebruikt. Render is een Amerikaans bedrijf: voor zover daarbij gegevens buiten de EU
+                worden verwerkt, is Render gecertificeerd onder het EU-VS Data Privacy Framework, en
                 geldt Render&apos;s{" "}
                 <a
                   href="https://render.com/dpa"

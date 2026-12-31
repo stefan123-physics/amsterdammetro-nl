@@ -14,6 +14,7 @@ import { LineBadge, Section, Segmented, SkeletonRows } from "./ui";
 import { Num } from "../components/Num";
 import { useTravelT } from "./strings";
 import { StationAccess } from "./StationAccess";
+import { FirstLastMetro } from "./FirstLastMetro";
 
 const ROWS_PER_DIRECTION = 5;
 const BOARD_REFRESH_MS = 20000;
@@ -440,6 +441,8 @@ export function StationBoard(props: StationBoardProps) {
           </ul>
         )}
       </div>
+
+      <FirstLastMetro station={station.name} info={info} colorOf={colorOf} nowMs={nowMs} />
     </Section>
   );
 }

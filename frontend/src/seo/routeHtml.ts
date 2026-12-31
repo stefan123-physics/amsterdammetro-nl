@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n";
 import { type Page, pagePath, stationPath } from "../i18n/paths.ts";
 import { GVB_LIFT_FAULTS, gvbSearch } from "../data/accessibility.ts";
+import { type FirstLastRow, TIMETABLE, firstLastAt, firstLastPerLine } from "../data/firstLast.ts";
 import {
   METRO_LINES,
   STATION_NAMES,
@@ -12,6 +13,7 @@ import {
   linesAt,
   stationSlug,
 } from "../data/network.ts";
+import { longDate } from "../longDate.ts";
 import {
   INDEXED_PAGES,
   IMAGE_ALT,
@@ -46,6 +48,45 @@ export function linesHtml(lang: Lang): string {
         ${items}
       </ul>`;
 }
+
+/**
+ * First and last scheduled metro as a table, with a heading: what people
+ * search for ("laatste metro amsterdam") and only the timetable can say.
+ * Empty once the timetable has run out.
+ */
+function firstLastHtml(rows: FirstLastRow[], where: (r: FirstLastRow) => string, lang: Lang): string {
+  if (rows.length === 0) return "";
+  const nl = lang === "nl";
+  const made = longDate(TIMETABLE.made, lang);
+  const until = longDate(TIMETABLE.validUntil, lang);
+  const body = rows
+    .map((r) => {
+      const times = [r.weekday, r.saturday, r.sunday].map(([first, last]) => `<td>${first} – ${last}</td>`).join("");
+      return `<tr><th scope="row">M${r.line} ${where(r)}</th>${times}</tr>`;
+    })
+    .join("\n        ");
+  return `<h2>${nl ? "Eerste en laatste metro" : "First and last metro"}</h2>
+      <table>
+        <tr><th scope="col">${nl ? "Richting" : "Direction"}</th><th scope="col">${nl ? "Maandag t/m vrijdag" : "Monday to Friday"}</th><th scope="col">${nl ? "Zaterdag" : "Saturday"}</th><th scope="col">${nl ? "Zondag" : "Sunday"}</th></tr>
+        ${body}
+      </table>
+      <p>${
+        nl
+          ? `Volgens de dienstregeling zoals die op ${made} bekend was, tot en met ${until}. Een laatste metro na middernacht hoort bij de avond ervoor. Op feestdagen en bij werkzaamheden rijdt de metro anders.`
+          : `From the timetable as known on ${made}, up to and including ${until}. A last metro after midnight belongs to the evening before. On public holidays and during works the metro runs differently.`
+      }</p>`;
+}
+
+/** Each line both ways, from its terminus, for the travel-info page. */
+const linesFirstLastHtml = (lang: Lang) =>
+  firstLastHtml(
+    firstLastPerLine(),
+    (r) => {
+      const [from, to] = [(r as FirstLastRow & { from: string }).from, r.to].map((n) => escape(displayName(n)));
+      return lang === "nl" ? `van ${from} naar ${to}` : `from ${from} to ${to}`;
+    },
+    lang,
+  );
 
 export interface RoutePage {
   page: Page;
@@ -100,6 +141,7 @@ export const ROUTE_PAGES: RoutePage[] = [
         welke stations op je reis niet stapvrij zijn of een lift buiten gebruik hebben, met een
         link naar de liftstoringen van GVB. Bewaar favoriete stations en deel een reis met een link.
       </p>
+      ${linesFirstLastHtml("nl")}
       ${linesHtml("nl")}
       <p><a href="/">Live 3D-metrokaart</a> · <a href="/privacy">Privacybeleid</a> · <a href="/en/reisinfo" hreflang="en" lang="en">English</a></p>`,
   },
@@ -122,6 +164,7 @@ export const ROUTE_PAGES: RoutePage[] = [
         stations on your trip are not step-free or have a lift out of service, with a link to
         GVB's lift faults. Save favourite stations and share a journey with a link.
       </p>
+      ${linesFirstLastHtml("en")}
       ${linesHtml("en")}
       <p><a href="/en/">Live 3D metro map</a> · <a href="/en/privacy">Privacy policy</a> · <a href="/reisinfo" hreflang="nl" lang="nl">Nederlands</a></p>`,
   },
@@ -230,16 +273,6 @@ export function routeHtml(indexHtml: string, route: RoutePage): string {
 
 // ─── Station pages ───────────────────────────────────────────────────────────
 
-/** "2 november 2026" / "2 November 2026". */
-function longDate(iso: string, lang: Lang): string {
-  return new Intl.DateTimeFormat(lang === "nl" ? "nl-NL" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${iso}T00:00:00Z`));
-}
-
 /** A station page is indexed only when it has something checked of its own
  *  to say: a station checked on GVB's site, with its GVB page known. */
 export function stationIndexable(name: string): boolean {
@@ -248,8 +281,8 @@ export function stationIndexable(name: string): boolean {
 
 /**
  * The crawlable text of a station's page: only facts about this station that
- * stay true between deploys (lines, directions, neighbours, GVB's own rating
- * and links). Never live times or lift faults: those load in the browser, so
+ * stay true between deploys (lines, directions, neighbours, the timetable's
+ * first and last metro with its dates, GVB's own rating and links). Never live times or lift faults: those load in the browser, so
  * they can't go stale in a search result. See docs/seo-tidy-plan.md.
  */
 export function stationBody(name: string, lang: Lang): string {
@@ -302,6 +335,7 @@ export function stationBody(name: string, lang: Lang): string {
       <ul>
         ${directions}
       </ul>
+      ${firstLastHtml(firstLastAt(name), (r) => (nl ? `richting ${escape(displayName(r.to))}` : `towards ${escape(displayName(r.to))}`), lang)}
       <h2>${nl ? "Toegankelijkheid" : "Step-free access"}</h2>
       ${access}
       <p>${gvbPages}</p>
@@ -360,19 +394,25 @@ export function stationHtml(indexHtml: string, page: StationPage): string {
 
 /**
  * Every indexable URL: the site's pages and the checked station pages, in
- * both languages. No <lastmod>: nothing records when a station's page last
- * changed, and a wrong date is worse than none.
+ * both languages. <lastmod> is the day of the newest fact on the page: the
+ * timetable, or the station's last check on GVB's site. The homepage has no
+ * such date, and a wrong one is worse than none.
  */
-export function sitemapUrls(): string[] {
+export function sitemapUrls(): { url: string; lastmod?: string }[] {
   return [
-    ...INDEXED_PAGES.flatMap((p) => [pageUrl(p, "nl"), pageUrl(p, "en")]),
-    ...STATION_PAGES.filter((p) => p.indexed).map((p) => stationUrl(p.name, p.lang)),
+    ...INDEXED_PAGES.flatMap((p) =>
+      (["nl", "en"] as const).map((lang) => ({ url: pageUrl(p, lang), lastmod: p === "/reisinfo" ? TIMETABLE.made : undefined })),
+    ),
+    ...STATION_PAGES.filter((p) => p.indexed).map((p) => ({
+      url: stationUrl(p.name, p.lang),
+      lastmod: [TIMETABLE.made, checkedOn(p.name) ?? ""].sort()[1],
+    })),
   ];
 }
 
 export function sitemapXml(): string {
   const urls = sitemapUrls()
-    .map((u) => `  <url>\n    <loc>${escape(u)}</loc>\n  </url>`)
+    .map(({ url, lastmod }) => `  <url>\n    <loc>${escape(url)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

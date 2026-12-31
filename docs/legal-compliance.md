@@ -98,7 +98,7 @@ Redistributing built frontend includes minified third-party JS — standard for 
 | Web service (API) | IP + request metadata | Typical HTTP access logs; 7–30 days retention by plan |
 | DPA | [render.com/dpa](https://render.com/dpa) | EU-US Data Privacy Framework; accept in Render dashboard |
 
-Deploy API in **Frankfurt** region when possible for EU data residency preference.
+The API runs in Render's **Frankfurt** region (seen in Render's settings on 31 December 2026).
 
 **Status:** Privacy policy published; no consent banner required for theme-only localStorage. Revisit if adding analytics or accounts.
 

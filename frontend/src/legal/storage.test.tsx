@@ -46,10 +46,12 @@ describe("browser storage in the privacy policy", () => {
 
   it("gives the hosting region the servers really run in", () => {
     const { container } = render(<PrivacyPolicy onClose={() => {}} />);
-    // Render US West (Oregon): see `dig api.amsterdammetro.nl` → gcp-us-west1.
-    // Change both policies, and this test, if the services move region.
-    expect(container.textContent).toContain("US West (Oregon, Verenigde Staten)");
-    expect(container.textContent).not.toContain("Frankfurt");
-    expect(ENGLISH_POLICY).toContain("US West region (Oregon, United States)");
+    // Region: see the backend's Settings in Render. Not `dig`: every
+    // onrender.com name shows gcp-us-west1, wherever the service runs.
+    // Change both policies, and this test, if the backend moves region.
+    expect(container.textContent).toContain("regio Frankfurt (Duitsland)");
+    expect(container.textContent).not.toContain("Oregon");
+    expect(ENGLISH_POLICY).toContain("Frankfurt region (Germany)");
+    expect(ENGLISH_POLICY).not.toContain("Oregon");
   });
 });

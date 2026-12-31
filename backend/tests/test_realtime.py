@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from google.transit import gtfs_realtime_pb2 as g
 
 from app import main
+from app.limits import TTLCache
 from app.positions import MetroData
 from app.realtime import _parse_alerts, _parse_vehicles, _split_languages
 from app.travel import _lines_of_stations, alerts
@@ -191,10 +192,27 @@ def test_alerts_endpoint(subset, monkeypatch, rt):
     rt.alerts = _parse_alerts(_alert_feed(), (frozenset({"r50", "r52"}), frozenset({"B50f"})))
     monkeypatch.setattr(main.realtime, "state", rt)
     monkeypatch.setattr("app.travel.time", SimpleNamespace(time=lambda: NOW))
+    main._alerts_cache.clear()
     r = TestClient(main.app).get("/api/alerts")
     assert r.status_code == 200
     # The line-wide alert leads.
     assert [a["lines"] for a in r.json()] == [["52"], ["50"]]
+
+
+def test_alerts_are_built_once_for_all_visitors(subset, monkeypatch):
+    monkeypatch.setattr(main, "static", main._prepare(subset))
+    monkeypatch.setattr(main, "_alerts_cache", TTLCache(1))
+    clock, built = [NOW], []
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=lambda: clock[0], monotonic=time.monotonic))
+    monkeypatch.setattr(main.travel, "alerts", lambda *a: built.append(1) or [{"id": str(len(built))}])
+    client = TestClient(main.app)
+    ids = lambda: [a["id"] for a in client.get("/api/alerts").json()]
+    assert ids() == ids() == ids() == ["1"]
+    # A new message is on the site within seconds.
+    clock[0] += main.ALERTS_TTL_SECONDS + 1
+    assert ids() == ["2"]
+    etag = client.get("/api/alerts").headers["etag"]
+    assert client.get("/api/alerts", headers={"if-none-match": etag}).status_code == 304
 
 
 # --- confirmed stops in the solver --------------------------------------------

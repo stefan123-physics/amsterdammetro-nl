@@ -187,10 +187,16 @@ def _text(ts) -> str:
     return ts.translation[0].text if ts.translation else ""
 
 
+# How the ids of the city operators' own messages start. NS's have another form
+# ("8047534", "I+:8048086") and also list the metro stops at a train station.
+_TRANSIT_IDS = ("KV15:", "SIRIGM:")
+
+
 def _parse_alerts(feed_bytes: bytes, metro: Tuple[frozenset, frozenset]) -> List[dict]:
     """Alerts naming a metro route or a metro stop. `metro` is (GTFS route
     ids, stop ids) of the metro subset; the feed leaves agency_id empty, so
-    those are the only reliable way to tell a metro alert from a bus one."""
+    those are the only reliable way to tell a metro alert from a bus one.
+    NS's train messages are left out, unless one names a metro route."""
     route_ids, stop_ids = metro
     feed = gtfs_realtime_pb2.FeedMessage()
     feed.ParseFromString(feed_bytes)
@@ -201,7 +207,7 @@ def _parse_alerts(feed_bytes: bytes, metro: Tuple[frozenset, frozenset]) -> List
         a = entity.alert
         routes = {ie.route_id for ie in a.informed_entity if ie.route_id in route_ids}
         stops = {ie.stop_id for ie in a.informed_entity if ie.stop_id in stop_ids}
-        if not routes and not stops:
+        if not routes and not (stops and entity.id.startswith(_TRANSIT_IDS)):
             continue
         header = _text(a.header_text)
         if not header:

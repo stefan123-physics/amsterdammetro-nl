@@ -4,6 +4,7 @@ transfer) and the line network. Read-only over MetroData; nothing here changes
 the cached subset, so adding features never forces a GTFS re-download.
 """
 import json
+import re
 import statistics
 import time
 from collections import Counter, defaultdict
@@ -353,6 +354,19 @@ def lines_not_running(metro: MetroData, now: float) -> List[dict]:
     return out
 
 
+_NAMED_LINE = re.compile(r"\bM(5[0-4])\b")
+
+
+def _lines_of_stations(on_line: Dict[str, set], stations: List[str], text: str) -> List[str]:
+    """The lines a message without a line is about: those it names every
+    station of. Two lines together can cover a third (50 and 54 cover 51), so
+    where the text names lines itself ("M52"), only those count."""
+    named = set(stations)
+    covered = {line for line, names in on_line.items() if names and names <= named}
+    in_text = set(_NAMED_LINE.findall(text))
+    return sorted(covered & in_text if in_text else covered)
+
+
 def alerts(
     metro: MetroData,
     rt: RealtimeState,
@@ -360,7 +374,8 @@ def alerts(
     notices: Optional[List[dict]] = None,
 ) -> List[dict]:
     """Metro service alerts in force now, mapped to line ids and station
-    names. An alert naming a route but no stop concerns the whole line.
+    names. An alert naming a route but no stop concerns the whole line, and so
+    does one naming no route but every stop of a line.
     Besides GVB's own (source "gvb"): lines the timetable has not running
     today ("timetable") and notices set by hand ("site")."""
     now = now or time.time()
@@ -399,6 +414,8 @@ def alerts(
     # whole, however GVB attached it: clients can say so instead of listing 8+.
     on_line = _stations_by_line(metro)
     for a in out:
+        if not a["lines"] and a["effect"] != "ACCESSIBILITY_ISSUE":
+            a["lines"] = _lines_of_stations(on_line, a["stations"], a["header"].get("nl") or "")
         a["whole_line"] = bool(a["lines"]) and all(
             on_line.get(line, set()) <= set(a["stations"]) for line in a["lines"]
         )

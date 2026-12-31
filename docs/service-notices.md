@@ -8,6 +8,11 @@ The map, the station cards and the travel page show GVB's own service messages (
 | `timetable` | A line with no trips on today's service day, though it has trips the day before or after | "Volgens de dienstregeling" / "From the timetable" |
 | `site` | A notice set by hand in [`backend/app/notices.json`](../backend/app/notices.json) | "Melding van amsterdammetro.nl" / "Notice from amsterdammetro.nl" |
 
+## Which GVB messages show, and at which line
+
+- **Line:** GVB often names it, but not always. On 31 December 2026 "Rituitval M52 door technisch defect" listed only line 52's eight stops. A message without a line that names every station of a line is therefore about that line (`_lines_of_stations` in [`travel.py`](../backend/app/travel.py)). One that names only some of them stays a message about those stations. Lift messages never get a line this way.
+- **Train messages:** NS also lists metro stops at a train station ("Staking schoonmakers"). Their ids do not start with `KV15:` or `SIRIGM:`, and they are left out unless they name a metro line (`_parse_alerts` in [`realtime.py`](../backend/app/realtime.py)).
+
 ## "Metro 53 rijdt vandaag niet"
 
 "Metro 53 rijdt vandaag niet." The label under it says where it comes from. Worked out by the backend (`lines_not_running` in [`travel.py`](../backend/app/travel.py)) from the static timetable it already holds: yesterday, today and tomorrow. Nothing to maintain.

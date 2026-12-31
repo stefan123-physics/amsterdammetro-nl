@@ -12,7 +12,7 @@ from google.transit import gtfs_realtime_pb2 as g
 from app import main
 from app.positions import MetroData
 from app.realtime import _parse_alerts, _parse_vehicles, _split_languages
-from app.travel import alerts
+from app.travel import _lines_of_stations, alerts
 from tests.conftest import NOW
 
 
@@ -98,6 +98,57 @@ def test_the_same_message_in_kv15_and_siri_is_shown_once(metro, rt):
     assert out[0]["whole_line"] is False
     rt.alerts[1]["stop_ids"] = ["B52f", "E52f"]
     assert alerts(metro, rt, now=NOW)[0]["whole_line"] is True
+
+
+def _stops_only(text, stop_ids, effect="UNKNOWN_EFFECT"):
+    return {"id": "KV15:GVB:20261231:1027", "header": {"nl": text, "en": None},
+            "description": {"nl": "", "en": None}, "periods": [], "cause": "",
+            "effect": effect, "route_ids": [], "stop_ids": stop_ids}
+
+
+def test_a_message_naming_every_stop_of_a_line_is_about_that_line(metro, rt):
+    # GVB, 31 Dec 2026: line 52's eight stations and no route, in both copies.
+    text = "Rituitval M52 door technisch defect. Details: gvb.nl"
+    rt.alerts = [_stops_only(text, ["B52f", "D52f", "E52f"])]
+    a = alerts(metro, rt, now=NOW)[0]
+    assert a["lines"] == ["52"] and a["whole_line"] is True
+    assert a["stations"] == ["B", "D", "E"]
+
+
+def test_a_message_naming_part_of_a_line_gets_no_line(metro, rt):
+    rt.alerts = [_stops_only("Rituitval M52.", ["B52f", "D52f"])]
+    a = alerts(metro, rt, now=NOW)[0]
+    assert a["lines"] == [] and a["whole_line"] is False
+
+
+def test_a_lift_message_never_becomes_a_line_message(metro, rt):
+    rt.alerts = [_stops_only("Liften buiten gebruik.", ["B52f", "D52f", "E52f"], "ACCESSIBILITY_ISSUE")]
+    assert alerts(metro, rt, now=NOW)[0]["lines"] == []
+
+
+def test_a_line_only_covered_by_two_others_is_left_out():
+    on_line = {"50": {"A", "B"}, "54": {"C", "D"}, "51": {"B", "C"}}
+    every = ["A", "B", "C", "D"]
+    assert _lines_of_stations(on_line, every, "Rituitval M50 en M54") == ["50", "54"]
+    # The text names a line whose stations are not all there: don't guess another.
+    assert _lines_of_stations(on_line, ["A", "B"], "Storing M54") == []
+    # The text names no line: all three are covered.
+    assert _lines_of_stations(on_line, every, "Storing") == ["50", "51", "54"]
+
+
+def test_train_messages_at_a_metro_station_are_left_out():
+    feed = g.FeedMessage()
+    feed.header.gtfs_realtime_version = "2.0"
+    # NS's id forms, 31 Dec 2026, next to the two GVB uses.
+    for eid, route in (
+        ("8047534", ""), ("I+:8048086", ""), ("I+:1", "r52"),
+        ("KV15:GVB:20261231:1027", ""), ("SIRIGM:2162301-1-1027-2", ""),
+    ):
+        a = feed.entity.add(id=eid).alert
+        a.informed_entity.add(route_id=route, stop_id="B50f")
+        a.header_text.translation.add(text="Bericht", language="nl")
+    out = _parse_alerts(feed.SerializeToString(), (frozenset({"r52"}), frozenset({"B50f"})))
+    assert [a["id"] for a in out] == ["I+:1", "KV15:GVB:20261231:1027", "SIRIGM:2162301-1-1027-2"]
 
 
 def _alert_feed():

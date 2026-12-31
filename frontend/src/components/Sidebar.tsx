@@ -16,6 +16,7 @@ import { SocialIcons } from "./SocialIcons";
 import { Credits } from "./Credits";
 import { NO_TRANSLATE, Num } from "./Num";
 import { LineBadge } from "./LineBadge";
+import { LineEye } from "./LineEye";
 
 interface SidebarProps {
   lines: Line[];
@@ -139,7 +140,8 @@ export function Sidebar({
         <QualitySwitch quality={quality} />
       </div>
 
-      <div className="mb-5 min-w-0 space-y-1.5">
+      <div className="mb-5 min-w-0 space-y-1.5" role="group" aria-labelledby="lines-on-map">
+        <p id="lines-on-map" className="text-xs font-semibold text-gray-600 dark:text-gray-300">{txt.linesOnMap}</p>
         {lines.map((line) => {
           const count = trains.filter((t) => t.line === line.id).length;
           const on = visibleLines.includes(line.id);
@@ -147,29 +149,33 @@ export function Sidebar({
           const open = openAlerts === line.id && lineAlerts.length > 0;
           return (
             <div key={line.id}>
-              {/* Two buttons side by side, not nested: the row toggles the
-                  line, the ⚠ opens its messages. */}
+              {/* Two buttons, not nested: the row toggles the line; the ⚠,
+                  laid over a gap the row leaves for it, opens its messages.
+                  That keeps the eyes in one column, with or without a ⚠. */}
               <div
-                className={`flex min-w-0 items-center rounded-lg transition ${
+                className={`relative flex min-w-0 items-center rounded-lg transition ${
                   on ? "bg-gray-100 dark:bg-gray-800/80" : "bg-transparent"
                 }`}
               >
                 <button
                   type="button"
                   aria-pressed={on}
+                  title={on ? txt.hideOnMap : txt.showOnMap}
                   onClick={() => onToggleLine(line.id)}
-                  className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pl-2.5 text-left text-sm transition sm:min-h-0 sm:py-1.5 ${
+                  className={`flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-2 text-left text-sm transition sm:min-h-9 sm:py-1.5 ${
                     on ? "" : "hover:bg-gray-100 dark:hover:bg-gray-800/50"
-                  } ${lineAlerts.length ? "" : "pr-2.5"}`}
+                  }`}
                 >
                   <LineBadge id={line.id} color={line.color} />
-                  {/* Off: grey and struck through, not faded, so it stays readable. */}
-                  <span className={`min-w-0 flex-1 truncate ${on ? "text-gray-800 dark:text-gray-200" : "text-gray-500 line-through dark:text-gray-400"}`}>
+                  {/* Off: grey, not faded, so it stays readable. Wraps rather than truncates. */}
+                  <span className={`min-w-0 flex-1 break-words leading-tight ${on ? "text-gray-800 dark:text-gray-200" : "text-gray-500 dark:text-gray-400"}`}>
                     <Place name={line.name} />
                   </span>
-                  <span className="w-5 shrink-0 text-right text-xs tabular-nums text-gray-500 dark:text-gray-400">
+                  <span className="min-w-4 shrink-0 text-right text-xs tabular-nums text-gray-500 dark:text-gray-400">
                     <Num>{String(count)}</Num>
                   </span>
+                  {lineAlerts.length > 0 && <span className="w-7 shrink-0" aria-hidden />}
+                  <LineEye open={on} color={line.color} />
                 </button>
                 {lineAlerts.length > 0 && (
                   <button
@@ -178,9 +184,9 @@ export function Sidebar({
                     aria-expanded={open}
                     aria-label={`${txt.alertsCount(lineAlerts.length)} · ${txt.line} ${line.id}`}
                     title={txt.alertsCount(lineAlerts.length)}
-                    className="flex min-h-11 min-w-9 shrink-0 items-center justify-center rounded-lg text-amber-600 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-950/60 sm:min-h-8"
+                    className="absolute inset-y-0 right-8 flex w-7 items-center justify-center rounded-lg text-amber-600 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-950/60"
                   >
-                    <TriangleAlert size={15} aria-hidden />
+                    <TriangleAlert size={16} strokeWidth={2.25} fill="currentColor" fillOpacity={0.22} aria-hidden />
                   </button>
                 )}
               </div>

@@ -89,6 +89,8 @@ it("the menu says which lines are shown", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Menu" }));
   const line = screen.getByRole("button", { name: /Noord - Zuid/ });
   expect(line).toHaveAttribute("aria-pressed", "true");
+  expect(line.querySelector("[data-eye]")).toHaveAttribute("data-eye", "open");
   await userEvent.click(line);
   expect(line).toHaveAttribute("aria-pressed", "false");
+  expect(line.querySelector("[data-eye]")).toHaveAttribute("data-eye", "closed");
 });

@@ -55,7 +55,8 @@ it("picking a station on a phone moves focus to its card; closing the card, to t
   phone = true;
   await show();
   await userEvent.click(screen.getByRole("button", { name: "Menu" }));
-  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Station kiezen" }), "Amsterdam, Noord");
+  await userEvent.click(screen.getByRole("button", { name: "Kies een station…" }));
+  await userEvent.click(screen.getByRole("button", { name: /^Noord .*52$/ }));
   expect(screen.getByRole("heading", { name: "Noord" })).toHaveFocus();
   await userEvent.click(screen.getByRole("button", { name: "Vertrektijden sluiten" }));
   expect(screen.getByTestId("canvas")).toHaveFocus();

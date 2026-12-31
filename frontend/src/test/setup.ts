@@ -15,3 +15,14 @@ afterEach(() => {
     /* storage unavailable */
   }
 });
+
+// jsdom has <dialog> but not its methods. Some tests run without a DOM.
+if (typeof HTMLDialogElement !== "undefined") {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+}

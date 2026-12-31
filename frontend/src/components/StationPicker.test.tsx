@@ -8,17 +8,6 @@ import { StationPicker } from "./StationPicker";
 const pointer = (coarse: boolean) =>
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: coarse && q.includes("coarse"), media: q, addEventListener() {}, removeEventListener() {} }));
 
-beforeEach(() => {
-  // jsdom has <dialog> but not its methods.
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-    this.dispatchEvent(new Event("close"));
-  };
-});
-
 const field = () => screen.getByRole("button", { name: /Kies een station/ });
 async function openList() {
   const onPick = vi.fn();
@@ -66,10 +55,55 @@ describe("station list on a touch screen", () => {
   });
 });
 
-it("stays the browser's own list with a mouse", () => {
-  pointer(false);
-  render(<StationPicker stations={STATIONS} colorOf={() => "#123456"} onPick={() => {}} />);
-  expect(screen.getByRole("combobox", { name: "Station kiezen" })).toBeInTheDocument();
+describe("station list with a mouse", () => {
+  beforeEach(() => pointer(false));
+  const name = () => document.activeElement?.textContent ?? "";
+
+  it("shows the same lines and step-free marks as on a phone", async () => {
+    const { onPick, dialog } = await openList();
+    const rows = within(dialog).getAllByRole("listitem");
+    expect(rows).toHaveLength(STATIONS.length);
+    expect(rows[0]).toHaveTextContent(/^Amstelstation.*51 53 54$/);
+    expect(within(rows[0]).getByText("Rolstoeltoegankelijk")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("51")).toHaveStyle({ backgroundColor: "#123456" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Noord .*52$/ }));
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(STATIONS.find((s) => s.name === "Amsterdam, Noord"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes with a click beside it", async () => {
+    const { onPick, dialog } = await openList();
+    await userEvent.click(dialog);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("works with the keyboard as a select does", async () => {
+    const onPick = vi.fn();
+    render(<StationPicker stations={STATIONS} colorOf={() => "#123456"} onPick={onPick} />);
+    field().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(name()).toMatch(/^Amstelstation/);
+    await userEvent.keyboard("{End}");
+    const last = name();
+    await userEvent.keyboard("{Home}{ArrowUp}");
+    expect(name()).toMatch(/^Amstelstation/);
+    expect(last).not.toMatch(/^Amstelstation/);
+    await userEvent.keyboard("station z"); // a space in a name does not pick
+    expect(name()).toMatch(/^Station Zuid/);
+    expect(onPick).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(STATIONS.find((s) => s.name === "Amsterdam, Station Zuid"));
+  });
+
+  it("keeps Escape and letters to itself: the app has uses for them too", async () => {
+    const app = vi.fn();
+    window.addEventListener("keydown", app);
+    await openList();
+    await userEvent.keyboard("n{Escape}");
+    expect(app).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", app);
+  });
 });
 
 it("Android's back button closes the travel page's list instead of the page", async () => {

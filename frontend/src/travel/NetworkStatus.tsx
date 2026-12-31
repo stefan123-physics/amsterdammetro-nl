@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { TriangleAlert } from "lucide-react";
+import { AlertIcon } from "../components/AlertIcon";
 import { formatPlaceName } from "../format";
 import { AlertList } from "../components/AlertList";
 import { AnimatedTrain, Line, ServiceAlert, Status } from "../types";
@@ -57,7 +57,7 @@ export function NetworkStatus({ lines, trains, status, onLine, alerts = [] }: Ne
                 <td className="py-1">
                   <button type="button" onClick={() => onLine(h.line)} className="flex min-w-0 items-center gap-1.5 hover:underline" translate="no" title={line ? formatPlaceName(line.name) : undefined}>
                     <LineBadge id={h.line} color={line?.color ?? "#999"} small />
-                    {fault && <TriangleAlert size={12} className="shrink-0 text-[#b42335] dark:text-[#ff8a8a]" aria-label={txt.lineFault} />}
+                    {fault && <AlertIcon size={14} label={txt.lineFault} />}
                     <span translate="no" className="hidden truncate xl:inline">{line ? formatPlaceName(line.name).split(" - ")[1] ?? "" : ""}</span>
                   </button>
                 </td>

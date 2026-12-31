@@ -58,6 +58,7 @@ What to check once every step of [audit-2026-12.md](audit-2026-12.md) is done, a
 | 11 January – 25 February 2027 | Escalator at Kraaiennest closed. The lift matters more then: check it weekly. |
 | 8 – 18 February 2027 | Lift at Station Zuid closed (WTC side, to the tram and bus station). It is not the metro lift, so the station stays step-free. |
 | 22 February – 4 March 2027 | Lift at Sloterdijk's bus station (Carrascoplein) closed. Not the metro lift either. |
+| Before 4 April 2027 | Make the first and last metro file again: `python make_first_last.py gtfs-nl.zip` in `backend/`, with a fresh timetable (about 230 MB, ask before downloading). After that day the live page stops showing the times; the text for search engines keeps them, with their end date, until the next deploy. Do it earlier when GVB changes its timetable. *Claude* |
 | March 2027 | GVB's next test of the new metro network: repeat the dry run in [metro-network-2028-plan.md](metro-network-2028-plan.md). |
 | Before 30 March 2027 | Certificate of amsterdammetro.nl renews by itself. Look once that it did. |
 | During 2027 | GVB replaces all lifts, line 50 first. Check the lift faults more often. |

@@ -87,8 +87,8 @@ The queries fall into six groups. The last column says whether the site has a pa
 - [x] **Sitemap:** resubmitted on 8 Nov 2026. The one from the week before still had the old 4 URLs; Search Console now finds **82** (39 stations × NL/EN, plus `/`, `/en/`, `/reisinfo`, `/en/reisinfo`). Google rereads it by itself from now on: resubmit only after a big change (the line pages of step 3, say).
 - [ ] Turn on the *Position* column, and export *Pages* as well as *Queries*.
 - [x] Ask Google to index the pages that matter most, in both languages (below). Day 1 done on 8 Nov 2026; day 2 on 9 Nov, 4 of 5 (Reigersbos hit the daily limit); day 3 plus Reigersbos on 11 Nov. All 15 requested.
-- [ ] **About 15 Nov:** check which canonical Google picked for `/reisinfo` and `/reisinfo/centraal-station/` (0.2 below).
-- [ ] *Pages → Indexing*: how many of the 82 are indexed? Note it with the date in the check log.
+- [x] **About 15 Nov** (done 31 Dec): check which canonical Google picked for `/reisinfo` and `/reisinfo/centraal-station/` (0.2 below).
+- [x] *Pages → Indexing*: how many of the 82 are indexed? Note it with the date in the check log.
 - [ ] Save this export as the baseline. Next exports: **6 Dec 2026** (4 weeks) and **3 Jan 2027** (8 weeks), the same windows as [Phase 3 of the tidy plan](seo-tidy-plan.md#phase-3-measure-keep-or-roll-back-).
 
 #### 0.1 Requesting indexing, NL and EN 🗂️
@@ -181,7 +181,11 @@ The answer to group 1, on pages that already exist: no new URLs.
 | **B. Fetched in the browser** from `/api/station` | Always current | Not in the static HTML; AI crawlers and Google's first pass miss it |
 | **C. The build fetches it from the live API** | Current at deploy | The build depends on the backend being up |
 
-👉 **Recommendation: A**, with a test that fails when the timetable file is older than its end date, so a stale file can't go unnoticed.
+👉 **Built on 31 December 2026: option A.** `python make_first_last.py gtfs-nl.zip` in `backend/` writes `frontend/src/data/first-last.json` from the national timetable. The times are on every station page (also in the live app, folded under the board) and per line on `/reisinfo` (in the live app under *Lijnen*).
+- **Today is different?** The live page compares the table with today's own hours and says so, for New Year's Eve, holidays and works. That also shows it when the file needs renewing early.
+
+- **Usual days only:** each kind of day gets the times most of its dates have, so holidays and weekends of works don't set them. Only trips that reach the terminus count.
+- **Not a test that fails by itself:** after the timetable's last day (4 April 2027 in this file) the live page stops showing the times, and the built text at the next deploy. A test that starts failing on a date would block unrelated work. Making the file again is in [checks-after-plan.md](checks-after-plan.md).
 
 ### Step 2: titles and descriptions that use people's words 🏷️
 
@@ -227,5 +231,7 @@ Group 2 is the first sign of demand for line pages, which the tidy plan left out
 | 8 Nov 2026 | Indexing requested, day 1 (4 URLs) | `/reisinfo`, `/en/reisinfo`, `/reisinfo/centraal-station/`, `/en/reisinfo/centraal-station/`. Live tests all fine: available to Google, indexing allowed, each its own canonical, the English page in English. Breadcrumbs valid on both station pages, with Dutch ("Reisinformatie") and English ("Travel info") names linking their own language. Before the test, both station pages were "Discovered – currently not indexed" (never crawled). The screenshot of `/reisinfo` shows Centraal Station's board: see 0.2. |
 | 9 Nov 2026 | Indexing requested, day 2 (4 of 5 URLs, NL), 20:30–20:45 | Requested: `/reisinfo/zuid/`, `/reisinfo/sloterdijk/`, `/reisinfo/bijlmer-arena/`, `/reisinfo/amstelstation/`. Zuid and Sloterdijk: screenshot shows the right station in Dutch with its lines (Zuid 50/51/52, Sloterdijk 50/51). Bijlmer ArenA: available to Google but the screenshot was empty; *Page resources* had 1 of 9 not loaded, `assets/i18n-_6BAOzlU.js`, "Other error", and the console only warned that `/api/lines`, `/api/stations` and `/api/shapes` were preloaded but not used (the app never started). The same file answered 200 in 0.56 s with a direct fetch, and the page's head was right (title, canonical), so indexing was requested anyway. Reigersbos: "not known to Google", no referring sitemap; the live test gave "Er is iets misgegaan" (the daily limit), so it moves to day 3. Open question: the maintainer saw Centraal Station in a screenshot; the one shared for Zuid shows Station Zuid, so probably `/reisinfo` from day 1 (expected, 0.2). To confirm on the next check. |
 | 11 Nov 2026 | Indexing requested, day 3 (6 URLs: 5 EN, plus Reigersbos NL) | Requested: `/reisinfo/reigersbos/` (left over from day 2), `/en/reisinfo/zuid/`, `/en/reisinfo/bijlmer-arena/`, `/en/reisinfo/sloterdijk/`, `/en/reisinfo/amstelstation/`, `/en/reisinfo/reigersbos/`. All six went through without hitting the daily limit. Reigersbos NL and EN are two separate URLs, each requested once. The live sitemap was checked the same day: 82 URLs, both Reigersbos pages listed. All 15 planned indexing requests are now done. |
-| | Pages → Indexing, a week later | … of 82 indexed |
-| | Canonical check, `/reisinfo` vs `/reisinfo/centraal-station/` (0.2) | Also: *Sitemaps* read? (Reigersbos had no referring sitemap on 9 Nov.) |
+| 31 Dec 2026 | Pages → Indexing (Google's figures of 7 Dec) | **13 of 82 indexed.** 66 "Discovered – currently not indexed" (found, never crawled), 3 "Crawled – currently not indexed". The other 4 not indexed are meant to be: 2 privacy pages (`noindex`), 1 redirect, 1 address that gives a 404. |
+| 31 Dec 2026 | All 82 sitemap URLs fetched | All answer 200, allow indexing, have themselves as canonical and get at least one link in the static HTML. Station pages are short, mostly the same sentences with other names. The sitemap has no `lastmod`. |
+| 31 Dec 2026 | Step 1 built: first and last metro; `lastmod` in the sitemap | Not live yet at the time of writing. Titles and descriptions unchanged on purpose (step 2), so a change in the numbers can be traced. |
+| 31 Dec 2026 | Canonical check, `/reisinfo` vs `/reisinfo/centraal-station/` (0.2) | Google chose each page's own address. Both indexed, last crawled 31 Dec. *Sitemaps*: read for `/reisinfo`; "temporary processing error" for Centraal Station, with no referring page shown, although `/` and `/reisinfo` link to it. |

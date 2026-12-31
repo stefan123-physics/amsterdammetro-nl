@@ -25,6 +25,7 @@ from .config import (
     GTFS_MAX_AGE_HOURS,
     GTFS_STATIC_URL,
     GTFS_STATIC_ZIP,
+    GTFS_ZIP_MAX_BYTES,
     HTTP_HEADERS,
     METRO_LINES,
 )
@@ -167,10 +168,19 @@ def download_static(force: bool = False) -> Path:
                     _retry_after_seconds(r.headers.get("retry-after")),
                 )
             with open(tmp, "wb") as f:
+                size = 0
                 for chunk in r.iter_bytes(1 << 20):
+                    size += len(chunk)
+                    if size > GTFS_ZIP_MAX_BYTES:
+                        raise StaticDownloadError(
+                            f"GET {GTFS_STATIC_URL}: stopped, larger than {GTFS_ZIP_MAX_BYTES // 1_000_000} MB")
                     f.write(chunk)
     except httpx.HTTPError as e:
+        tmp.unlink(missing_ok=True)
         raise StaticDownloadError(f"GET {GTFS_STATIC_URL} failed: {type(e).__name__}: {e}") from None
+    except StaticDownloadError:
+        tmp.unlink(missing_ok=True)  # a refused or oversized zip leaves nothing behind
+        raise
     tmp.replace(GTFS_STATIC_ZIP)
     logger.info("Downloaded %.1f MB", GTFS_STATIC_ZIP.stat().st_size / 1e6)
     return GTFS_STATIC_ZIP

@@ -74,6 +74,29 @@ it("a click beside the station card closes it, before it stops following a train
   expect(mapProps.onMapBackgroundClick).toBeUndefined();
 });
 
+it.each([
+  ["a wide screen, where the menu sits beside the map: card, train, menu", false, ["card", "train", "menu"]],
+  ["a phone, where the menu covers the map: menu, card, train", true, ["menu", "card", "train"]],
+] as const)("clicks on empty map close one thing at a time on %s", async (_, onPhone, order) => {
+  phone = onPhone;
+  await show();
+  act(() => mapProps.onStationClick(STATIONS[0]));
+  act(() => mapProps.onTrainClick({ id: "t" }));
+  await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+  const open = () => ({
+    card: screen.queryByRole("button", { name: "Vertrektijden sluiten" }) !== null,
+    train: mapProps.followedTrainId !== null,
+    menu: hideButton().closest("[inert]") === null,
+  });
+  const left: Record<string, boolean> = { card: true, train: true, menu: true };
+  expect(open()).toEqual(left);
+  for (const next of order) {
+    act(() => mapProps.onMapBackgroundClick());
+    left[next] = false;
+    expect(open()).toEqual(left);
+  }
+});
+
 it("Escape from the train card moves focus to the map", async () => {
   await show();
   act(() => mapProps.onTrainClick({ id: "t" }));

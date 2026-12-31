@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AlertAnnouncer } from "./components/AlertList";
@@ -36,11 +36,12 @@ describe("station picker", () => {
         stations={stations} onPickStation={onPick}
       />,
     );
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Station kiezen" }), "Amsterdam, De Pijp");
+    await userEvent.click(screen.getByRole("button", { name: "Kies een station…" }));
+    await userEvent.click(screen.getByRole("button", { name: /^De Pijp/ }));
     expect(onPick).toHaveBeenCalledWith(stations[1]);
   });
 
-  it("names stations as the travel page does: in full, without their town", () => {
+  it("names stations as the travel page does: in full, without their town", async () => {
     const more: Station[] = [
       ...stations,
       { id: "3", name: "Amsterdam, Centraal Station", latitude: 0, longitude: 0, lines: ["51", "52", "53", "54"] },
@@ -54,7 +55,8 @@ describe("station picker", () => {
         stations={more} onPickStation={() => {}}
       />,
     );
-    const names = screen.getAllByRole("option").slice(1).map((o) => o.textContent!.replace(/ ♿/, "").replace(/ \(.*\)$/, ""));
+    await userEvent.click(screen.getByRole("button", { name: "Kies een station…" }));
+    const names = within(screen.getByRole("dialog")).getAllByRole("listitem").map((row) => row.querySelector("[translate=no]")!.textContent);
     expect(names).toEqual(["Centraal Station", "De Pijp", "Station Diemen Zuid", "Waterlooplein"]);
   });
 });

@@ -223,7 +223,8 @@ describe("on the map", { timeout: PAGE_TEST_TIMEOUT }, () => {
     await openMap();
     tapStation("Station Zuid");
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Station kiezen" }), "Amsterdam, Noord");
+    await user.click(screen.getByRole("button", { name: "Kies een station…" }));
+    await user.click(screen.getByRole("button", { name: /^Noord .*52$/ }));
     expect(card()).toBe("Noord");
     expect(sentTo()).toBe("Amsterdam, Noord");
   });

@@ -111,3 +111,19 @@ Change 2 is done as `TrainOut.confidence`: `confirmed` (a fresh report), `live` 
 
 - [x] Does `vehiclePositions.pb` carry GVB routes 50-54 during service hours? Yes, without GPS (see above).
 - [ ] Do GVB metro stop_times set `arrival_time == departure_time` at intermediate stops?
+
+---
+
+## How often is live data corrected?
+
+The backend logs one line every 5 minutes ([`corrections.py`](../backend/app/corrections.py)):
+
+```
+Live data, last 5 min: 42 trains, 7 corrected (line 50: 3, line 52: 4), 2 live times ignored
+```
+
+- **Corrected:** trains that a stop report moved away from where the clock had them (`_confirm()`).
+- **Ignored:** live arrival and departure times more than 6 hours off the timetable (`_align_rt_epoch()`), also for runs that are not on the map.
+- Counted in the regular snapshot only, each train and each live time once per line.
+
+A few are normal. Many at once, or all on one line, point to a problem in the feed or in the solver.

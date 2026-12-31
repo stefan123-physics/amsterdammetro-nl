@@ -10,6 +10,9 @@ GTFS_STATIC_URL = "https://gtfs.ovapi.nl/nl/gtfs-nl.zip"
 GTFS_STATIC_ZIP = DATA_DIR / "gtfs-nl.zip"
 GTFS_CACHE_FILE = CACHE_DIR / "gvb_metro.json"
 GTFS_MAX_AGE_HOURS = 24
+# The zip is ~240MB. Far more than that is a fault at the source: stop before
+# it fills the server's disk.
+GTFS_ZIP_MAX_BYTES = 750_000_000
 # How often the running process re-checks the static subset. load_subset()
 # itself is cheap when the cache is still valid, so this can be frequent;
 # it's what guards against a long-lived process serving a stale service-date

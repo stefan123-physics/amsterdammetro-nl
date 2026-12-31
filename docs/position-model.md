@@ -101,7 +101,7 @@ So change 5 cannot replace the solver, but the reports are confirmations, and `M
 |---|---|---|
 | at X, under `CONFIRM_FRESH_S` (120 s) | at X or beyond | a clock estimate short of X is moved up to X's platform |
 | heading to X, under 120 s | left the stop before X | an estimate still before that stop starts on X's segment |
-| heading to X, under `HEADING_HOLD_S` (60 s) | not yet at X | an estimate past X is held at X |
+| heading to X | had left the stop before X and not reached X | the clock is shifted by the least that makes this true |
 
 An estimate inside the bounds is left alone. Change 3 (a fixed dwell) was tried as "hold at the platform for 25 s after an at-report" and dropped: with the feed lag the train has usually left by the time the report arrives.
 
@@ -111,6 +111,21 @@ Change 2 is done as `TrainOut.confidence`: `confirmed` (a fresh report), `live` 
 
 - [x] Does `vehiclePositions.pb` carry GVB routes 50-54 during service hours? Yes, without GPS (see above).
 - [ ] Do GVB metro stop_times set `arrival_time == departure_time` at intermediate stops?
+
+---
+
+## Why trains jumped, and the clock shift (31 December 2026)
+
+Measured on the live map: in 72 seconds, 32 trains made 23 jumps of more than 60 m, 10 of them more than 300 m, up to 791 m. The biggest all came from one rule: a train whose clock had it past X, while GVB said "heading to X", was held at X until the report was 60 seconds old, and then let go all at once.
+
+GVB sends "heading to X" **twice**, with the same status: about 2 seconds after leaving the stop before X, and again about 4 seconds before arriving. The second one made the train wait at X long after it had really left.
+
+Now a report is a fact about the moment it was sent (`_confirm()`). When the clock disagrees with it, the clock is shifted by the least that makes it true, and the position is read from the shifted clock:
+
+- **Late:** the train keeps moving, late, and the times on its card shift along.
+- **Early:** it is moved up to the reported stop, but not beyond.
+
+In a simulation of 400 runs with these report times, jumps of more than 300 m went from 5 to 20 per train-hour to none, with positions about as close to the truth as before.
 
 ---
 

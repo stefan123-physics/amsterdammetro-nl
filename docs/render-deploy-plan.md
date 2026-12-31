@@ -25,7 +25,7 @@ Related: [domain.md](./domain.md) · [costs-and-specs.md](./costs-and-specs.md) 
 
 ## Prerequisites
 
-- GitHub repo: [raimonvibe/amsterdam-metro-v2](https://github.com/raimonvibe/amsterdam-metro-v2)
+- GitHub repo: [stefan123-physics/amsterdammetro-nl](https://github.com/stefan123-physics/amsterdammetro-nl)
 - Production domain: **amsterdammetro.nl** (frontend) + **api.amsterdammetro.nl** (API)
 - Render account (free tier works for testing; see [costs & limits](#costs--limits))
 - No API keys needed (OVapi + OpenFreeMap are free)
@@ -107,7 +107,7 @@ Local dev: leave unset → allows all origins.
 ### Create service
 
 1. Render Dashboard → **New +** → **Web Service**
-2. Connect GitHub repo `raimonvibe/amsterdam-metro-v2`
+2. Connect GitHub repo `stefan123-physics/amsterdammetro-nl`
 3. Settings:
 
 | Setting | Value |
@@ -248,15 +248,17 @@ curl -sI https://amsterdammetro.nl/ | grep -iE "content-security|strict-transpor
 
 ## Deployment checklist
 
-- [ ] Push repo to GitHub
+Checked on the live site on 31 December 2026.
+
+- [x] Push repo to GitHub
 - [x] Add `VITE_API_URL` support in `frontend/src/api.ts`
-- [ ] Deploy backend Web Service
-- [ ] Wait for GTFS download; confirm `/api/status` returns `is_live: true`
-- [ ] Copy backend URL
-- [ ] Set `VITE_API_URL` on Static Site
-- [ ] Deploy frontend
-- [ ] Test map, trains, station departures in browser
-- [ ] Configure DNS for **amsterdammetro.nl** (see [domain.md](./domain.md))
+- [x] Deploy backend Web Service
+- [x] Wait for GTFS download; confirm `/api/status` returns `is_live: true`
+- [x] Copy backend URL
+- [x] Set `VITE_API_URL` on Static Site
+- [x] Deploy frontend
+- [x] Test map, trains, station departures in browser
+- [x] Configure DNS for **amsterdammetro.nl** (see [domain.md](./domain.md))
 
 ---
 

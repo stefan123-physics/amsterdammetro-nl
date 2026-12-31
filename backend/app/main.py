@@ -122,6 +122,9 @@ JOURNEY_TTL_SECONDS = 20
 # 39 stations x 6 windows x 3 limits x 2 = 1,404 departures keys in practice.
 _departures_cache: TTLCache[Tuple[list, Payload]] = TTLCache(2000)
 _station_info_cache: TTLCache[Payload] = TTLCache(200)
+# One answer for everybody; the messages themselves are polled every 2 minutes.
+ALERTS_TTL_SECONDS = 10
+_alerts_cache: TTLCache[Payload] = TTLCache(1)
 # Station pairs x 2 limits: up to ~3,000, so the least used fall out.
 _journey_cache: TTLCache[Tuple[list, Payload]] = TTLCache(2000)
 broadcaster = Broadcaster(STREAM_MAX_QUEUED)
@@ -182,6 +185,7 @@ async def _refresh_static() -> None:
     _departures_cache.clear()
     _station_info_cache.clear()
     _journey_cache.clear()
+    _alerts_cache.clear()
     logger.info("Static data ready (subset from %s)",
                 datetime.fromtimestamp(subset["generated_ts"], TZ).isoformat(timespec="minutes"))
 
@@ -473,7 +477,12 @@ async def alerts(request: Request):
     if limited := _rate_limited(request):
         return limited
     data = _static()
-    return Payload.of(travel.alerts(data.metro, realtime.state)).respond(request, "public, max-age=60")
+    now = time.time()
+    payload = _alerts_cache.get("alerts", now)
+    if payload is None:
+        payload = Payload.of(travel.alerts(data.metro, realtime.state))
+        _alerts_cache.set("alerts", payload, now + ALERTS_TTL_SECONDS)
+    return payload.respond(request, "public, max-age=60")
 
 
 @app.get("/api/departures")

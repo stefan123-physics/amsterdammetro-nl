@@ -205,6 +205,14 @@ export function pointAt(shape: ShapeGeom, d: number): [number, number, number] {
  * the next station before fresh data arrives.
  */
 export function currentDistance(train: AnimatedTrain, nowMs: number): number {
+  const d = solvedDistance(train, nowMs);
+  const { glide } = train;
+  if (!glide) return d;
+  return d + glide.m * Math.min(Math.max(1 - (nowMs - glide.from) / glide.ms, 0), 1);
+}
+
+/** Where fresh data has the train, without the glide. */
+function solvedDistance(train: AnimatedTrain, nowMs: number): number {
   let d = train.distance_m;
   if (train.status === "moving" && train.speed_m_s > 0) {
     let dt = (nowMs - train.fetchedAt) / 1000;
@@ -215,6 +223,38 @@ export function currentDistance(train: AnimatedTrain, nowMs: number): number {
     d += train.speed_m_s * dt;
   }
   return d;
+}
+
+/** Below this a correction is too small to see. */
+const GLIDE_MIN_M = 2;
+/** Above this it is not a correction but another place: a glide would send the
+ *  train racing across the map. */
+const GLIDE_MAX_M = 1500;
+/** Older positions (a tab coming back) say nothing about what was on screen. */
+const GLIDE_STALE_MS = 20_000;
+const GLIDE_MIN_MS = 1_500;
+/** Catching up, on top of its own speed: about 70 m/s, quick but followable. */
+const CATCH_UP_M_S = 70;
+/** Set back, a train slows down to a fifth of its speed rather than reversing
+ *  (a metro never does), unless that would take longer than this. */
+const SLOW_DOWN_SHARE = 0.8;
+const GLIDE_BACK_MAX_MS = 20_000;
+
+/**
+ * Fresh trains, each starting from where it was last drawn. New data often
+ * moves a train a little: without this it jumped there in one frame.
+ */
+export function glideFrom(shown: AnimatedTrain[], fresh: AnimatedTrain[], nowMs: number): AnimatedTrain[] {
+  const byId = new Map(shown.map((t) => [t.id, t]));
+  return fresh.map((train) => {
+    const old = byId.get(train.id);
+    if (!old || old.shape_id !== train.shape_id || nowMs - old.fetchedAt > GLIDE_STALE_MS) return train;
+    const m = currentDistance(old, nowMs) - solvedDistance(train, nowMs);
+    if (Math.abs(m) < GLIDE_MIN_M || Math.abs(m) > GLIDE_MAX_M) return train;
+    const pace = train.status === "moving" ? train.speed_m_s * SLOW_DOWN_SHARE : 0;
+    const ms = m > 0 ? Math.min((m / pace) * 1000, GLIDE_BACK_MAX_MS) : (-m / CATCH_UP_M_S) * 1000;
+    return { ...train, glide: { m, from: nowMs, ms: Math.max(ms, GLIDE_MIN_MS) } };
+  });
 }
 
 /**

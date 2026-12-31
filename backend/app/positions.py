@@ -33,10 +33,6 @@ SOLVE_MARGIN_S = MAX_RT_DRIFT_S
 CONFIRM_FRESH_S = 120
 # Reports stamped this far ahead of our clock still count (clock skew).
 CONFIRM_SKEW_S = 30
-# "Heading to X" holds a train short of X only while the report is this
-# young. Past that it may well have reached X and left again (a platform stop
-# is ~25s), so an older report no longer caps how far along it is.
-HEADING_HOLD_S = 60
 
 
 def _align_rt_epoch(rt_epoch: float, sched_epoch: float) -> Optional[float]:
@@ -531,40 +527,50 @@ class MetroData:
                 return "dwelling", i, dist, 0.0
         return None
 
-    @staticmethod
-    def _confirm(stops, times, est, seen: dict, now: float) -> Tuple[str, int, float, float]:
-        """Correct the clock estimate with a fresh stop report.
+    @classmethod
+    def _confirm(cls, stops, times, est, seen: dict, now: float) -> Tuple[Tuple[str, int, float, float], float]:
+        """(corrected estimate, clock shift in seconds) from a fresh stop report.
 
-        A report is a bound, not a position: the feed lags the event by tens
-        of seconds, so "at X" means the train is at X or beyond it, and
-        "heading to X" means it has left the stop before X (and, while the
-        report is young, not yet reached X). An estimate inside the bounds is
-        kept as is; one outside is moved to the nearest edge.
+        A report is a fact about the moment it was sent, not about now: the
+        feed lags by tens of seconds. "At X" means that at that moment the
+        train had arrived at X and not left; "heading to X", that it had left
+        the stop before X and not yet arrived. When the clock disagrees, the
+        clock is what is off: shift it by the least that makes it true, and
+        read the position from the shifted clock. So a late train keeps
+        moving, late, instead of waiting at a platform for the next report
+        and then jumping ahead.
+
+        GVB sends "heading to X" twice: just after leaving the stop before X
+        and again ~4s before arriving (measured 31 Dec 2026). The feed marks
+        both the same, so the report alone cannot say how far along it is.
         """
-        status, i, d, speed = est
+        i, d = est[1], est[2]
         matches = [k for k, s in enumerate(stops) if s[1] == seen["stop_id"]]
         if not matches:
-            return est
+            return est, 0.0
         j = min(matches, key=lambda k: abs(k - i))
+        at = seen["status"] == "at"
+        if j == 0 and not at:
+            return est, 0.0
         dist_j = times[j][2]
-        if seen["status"] == "at":
-            if d < dist_j:
-                return "dwelling", j, dist_j, 0.0
-            return est
-        if j == 0:
-            return est
-        dist_prev = times[j - 1][2]
-        if d < dist_prev or (status == "dwelling" and i == j - 1):
-            # Under way to j while the clock still has it at or before j-1:
-            # it has left, so start it on j's segment at its scheduled pace.
-            span = times[j][0] - times[j - 1][1]
-            pace = abs(dist_j - dist_prev) / span if span > 0 else 0.0
-            return "moving", j, dist_prev, pace
-        if (i > j or d > dist_j) and now - seen["ts"] <= HEADING_HOLD_S:
-            # The clock has it past j, but it has not reached j yet: hold it
-            # at the platform end until the next report.
-            return "moving", j, dist_j, 0.0
-        return est
+        earliest, latest = (times[j][0], times[j][1]) if at else (times[j - 1][1], times[j][0])
+        latest = max(earliest, latest)  # live times can cross
+        ts = min(seen["ts"], now)  # a report can be stamped slightly ahead of us
+        if ts > latest:
+            # The clock is early: the train was still there after the clock
+            # had it gone.
+            shift = latest - ts
+            return cls._estimate(times, now + shift) or est, shift
+        if ts >= earliest or d >= dist_j:
+            return est, 0.0
+        # The clock is late: the train was already there. It may be moved up
+        # to X, but not beyond: nothing says it leaves X early too.
+        if not at:
+            shift = earliest - ts
+            moved = cls._estimate(times, now + shift)
+            if moved and moved[2] < dist_j:
+                return moved, shift
+        return ("dwelling", j, dist_j, 0.0), 0.0
 
     def _solve(self, trip_id: str, t: dict, date: str, rt_trip: Optional[dict],
                now: float, seen: Optional[dict] = None,
@@ -585,7 +591,7 @@ class MetroData:
             and -CONFIRM_SKEW_S <= now - seen["ts"] <= CONFIRM_FRESH_S
             and any(s[1] == seen["stop_id"] for s in stops)
         )
-        placed = self._confirm(stops, times, est, seen, now) if confirmed else est
+        placed, shift = self._confirm(stops, times, est, seen, now) if confirmed else (est, 0.0)
         if log and placed != est:
             log.corrected(trip_id, t["line"])
         status, i, d, speed = placed
@@ -597,7 +603,7 @@ class MetroData:
             bearing=bearing, distance_m=d, speed_m_s=speed,
             shape_id=t["shape_id"], headsign=t["headsign"],
             delay_s=times[i][3], status=status,
-            final_arrival_ts=int(times[-1][0]), realtime=rt_trip is not None,
+            final_arrival_ts=int(max(times[-1][0], times[i][0] - shift)), realtime=rt_trip is not None,
             confidence="confirmed" if confirmed else "live" if rt_trip is not None else "schedule",
             seen_station=self.stops[seen["stop_id"]]["name"] if seen and seen["stop_id"] in self.stops else None,
             seen_status=seen["status"] if seen else None,
@@ -609,7 +615,8 @@ class MetroData:
                 prev_station=self.stops[stops[i - 1][1]]["name"],
                 next_station=self.stops[stops[i][1]]["name"],
                 platform=self.stops[stops[i][1]].get("platform"),
-                next_arrival_ts=int(times[i][0]), prev_departure_ts=int(times[i - 1][1]),
+                # On the shifted clock, so these agree with the position.
+                next_arrival_ts=int(times[i][0] - shift), prev_departure_ts=int(times[i - 1][1] - shift),
                 stops_remaining=len(stops) - i,
             )
         return TrainOut(
@@ -617,8 +624,8 @@ class MetroData:
             prev_station=self.stops[stops[i][1]]["name"],
             next_station=self.stops[stops[i + 1][1]]["name"] if i + 1 < len(stops) else None,
             platform=self.stops[stops[i][1]].get("platform"),
-            next_arrival_ts=int(times[i + 1][0]) if i + 1 < len(times) else None,
-            prev_departure_ts=int(times[i][1]),
+            next_arrival_ts=int(times[i + 1][0] - shift) if i + 1 < len(times) else None,
+            prev_departure_ts=int(times[i][1] - shift),
             stops_remaining=len(stops) - 1 - i,
         )
 

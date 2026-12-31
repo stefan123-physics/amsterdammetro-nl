@@ -15,6 +15,7 @@ import { DepartureBoard } from "./components/DepartureBoard";
 import { FollowAnnouncer } from "./components/FollowAnnouncer";
 import { BOARD, focusFirst, MAP, MENU_BUTTON, TRAIN_CARD } from "./focus";
 import { fetchLines, fetchShapes, fetchStations } from "./api";
+import { glideFrom } from "./animate";
 import { AnimatedTrain, Line, ShapeGeom, Station, Status } from "./types";
 import { MAP_STYLES, useMapStyle, useThemeToggle } from "./theme";
 import { streamWhileVisible } from "./stream";
@@ -241,7 +242,9 @@ export default function App() {
         if (emptyStreak >= EMPTY_SNAPSHOTS_BEFORE_CLEAR) setTrains([]);
       } else {
         emptyStreak = 0;
-        setTrains(t.map((x) => ({ ...x, fetchedAt: asOf })));
+        const fresh = t.map((x) => ({ ...x, fetchedAt: asOf }));
+        const now = Date.now();
+        setTrains((shown) => glideFrom(shown, fresh, now));
       }
       setStatus(s);
       setLastUpdated(new Date());

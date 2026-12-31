@@ -111,13 +111,15 @@ Optional next steps:
 
 ## Checklist
 
-- [ ] Register `amsterdammetro.nl` at registrar
-- [ ] Deploy backend + frontend on Render
-- [ ] Add custom domains in Render (apex, www, api)
-- [ ] Configure DNS records
-- [ ] Verify HTTPS on all three hostnames
-- [ ] Open https://amsterdammetro.nl — live map, no CORS errors
-- [ ] (Optional) Redirect `www` → apex or vice versa in Render
+Checked on the live site on 31 December 2026.
+
+- [x] Register `amsterdammetro.nl` at registrar
+- [x] Deploy backend + frontend on Render
+- [x] Add custom domains in Render (apex, www, api)
+- [x] Configure DNS records
+- [x] Verify HTTPS on all three hostnames
+- [x] Open https://amsterdammetro.nl — live map, no CORS errors
+- [x] (Optional) Redirect `www` → apex or vice versa in Render
 
 ---
 

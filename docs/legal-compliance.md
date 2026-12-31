@@ -133,4 +133,4 @@ Deploy API in **Frankfurt** region when possible for EU data residency preferenc
 - [x] Third-party credits in sidebar
 - [x] MIT LICENSE in repo
 - [x] Privacy policy (`/privacy` + docs/privacy-policy.md)
-- [ ] Custom domain DNS + HTTPS live
+- [x] Custom domain DNS + HTTPS live

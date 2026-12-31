@@ -49,7 +49,7 @@ Tested by hand on 2026-10-29:
 - First-time visitors get GVB's cookie banner over the page first; the choice is theirs.
 - No open live feed covers GVB's metro lifts yet. ProRail's train-station lifts are in NDOV (SIRI-FM) since January 2025; city operators were "working on it" in May 2026 ([DOVA](https://dova.nu/nieuws/toegankelijkheidsinformatie-het-ov-wordt-steeds-completer)). Once GVB's lifts are in it, the backend can read that instead.
 
-**Check GVB's pages by hand, in a browser, at a normal pace.** GVB's site sits behind bot protection (an Azure WAF challenge). Do not script requests to it, call its internal APIs, or try to get past the challenge: that applies to people and to AI agents alike. Around 30 page loads in a row was enough to trigger it.
+**Check GVB's pages by hand, in a browser, at a normal pace.** GVB's site sits behind bot protection (an Azure WAF challenge). Do not script requests to it, call its internal APIs, or try to get past the challenge: that applies to people and to AI agents alike. Around 30 page loads in a row was enough to trigger it; about 45 with a pause of about 10 seconds after each page and a break of a few minutes halfway was not (2026-12-31).
 
 ## Schedule
 
@@ -64,7 +64,7 @@ Record every check in the [Check log](#check-log), even when nothing changed: th
 
 ## How to check a station
 
-1. Open its GVB page from the table below. For a station without a code, search its name at https://www.gvb.nl/reisinformatie/haltes-en-dienstregeling and pick the **metro** stop (not tram, bus, train or ferry). The page lists metro lines 50–54.
+1. Open its GVB page from the table below. For a station without a code, search its name at https://www.gvb.nl/reisinformatie/haltes-en-dienstregeling and pick the **metro** stop (not tram, bus, train or ferry). The page lists metro lines 50–54. **Check the name at the top as well:** until 2026-12-31 Holendrecht's code opened the bus stop Maasdrielhof.
 2. Scroll to **"Over deze halte"** and read the label: **Rolstoelvriendelijk** or **Niet rolstoel vriendelijk**.
 3. Check the station against GVB's [lift faults](https://www.gvb.nl/reisinformatie/lift-roltrappen). A metro lift listed there makes the station "no" for now.
 4. Edit its entry in `frontend/src/data/accessibility.json`:
@@ -97,7 +97,7 @@ Needs the backend running on `http://localhost:8020` (or pass its URL). It reads
 
 ## Status per station
 
-As of the last full check, **2026-10-27**, and the lift check of **2026-12-31**: 30 step-free, 9 not.
+As of the last full check, **2026-12-31**, and the lift check of **2026-12-31**: 38 step-free, 1 not.
 
 | Station | Status | Why | GVB page |
 |---|---|---|---|
@@ -107,13 +107,13 @@ As of the last full check, **2026-10-27**, and the lift check of **2026-12-31**:
 | Burg. De Vlugtlaan | ❌ not step-free | lift out of service (GVB lift faults, street–metro platform, since 2026-12-28) | [NL:Q:30003205](https://www.gvb.nl/reisinformatie/halte/NL:Q:30003205) |
 | Centraal Station | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-12-31 | [NL:S:30009500](https://www.gvb.nl/reisinformatie/halte/NL:S:30009500) (51/53/54), [NL:S:30009575](https://www.gvb.nl/reisinformatie/halte/NL:S:30009575) (52) |
 | De Pijp | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009581](https://www.gvb.nl/reisinformatie/halte/NL:S:30009581) |
-| Europaplein | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:S:30009583](https://www.gvb.nl/reisinformatie/halte/NL:S:30009583) |
-| Gaasperplas | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:S:30009550](https://www.gvb.nl/reisinformatie/halte/NL:S:30009550) |
+| Europaplein | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:S:30009583](https://www.gvb.nl/reisinformatie/halte/NL:S:30009583) |
+| Gaasperplas | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:S:30009550](https://www.gvb.nl/reisinformatie/halte/NL:S:30009550) |
 | Ganzenhoef | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-13 | [NL:S:30009546](https://www.gvb.nl/reisinformatie/halte/NL:S:30009546) |
-| Gein | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:Q:30009531](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009531) |
+| Gein | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:Q:30009531](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009531) |
 | Heemstedestraat | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30004321](https://www.gvb.nl/reisinformatie/halte/NL:Q:30004321) |
 | Henk Sneevlietweg | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30004319](https://www.gvb.nl/reisinformatie/halte/NL:Q:30004319) |
-| Isolatorweg | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:Q:30002297](https://www.gvb.nl/reisinformatie/halte/NL:Q:30002297) |
+| Isolatorweg | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:Q:30002297](https://www.gvb.nl/reisinformatie/halte/NL:Q:30002297) |
 | Jan van Galenstraat | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30003203](https://www.gvb.nl/reisinformatie/halte/NL:Q:30003203) |
 | Kraaiennest | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009548](https://www.gvb.nl/reisinformatie/halte/NL:S:30009548) |
 | Nieuwmarkt | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009502](https://www.gvb.nl/reisinformatie/halte/NL:S:30009502) |
@@ -121,18 +121,18 @@ As of the last full check, **2026-10-27**, and the lift check of **2026-12-31**:
 | Noorderpark | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009573](https://www.gvb.nl/reisinformatie/halte/NL:S:30009573) |
 | Overamstel | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-13 | [NL:Q:30009563](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009563) |
 | Postjesweg | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30004325](https://www.gvb.nl/reisinformatie/halte/NL:Q:30004325) |
-| Reigersbos | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:Q:30009529](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009529) |
+| Reigersbos | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:Q:30009529](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009529) |
 | Rokin | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009577](https://www.gvb.nl/reisinformatie/halte/NL:S:30009577) |
-| Spaklerweg | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:S:30009518](https://www.gvb.nl/reisinformatie/halte/NL:S:30009518) |
-| Station Bijlmer ArenA | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:Q:30009522](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009522) |
+| Spaklerweg | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:S:30009518](https://www.gvb.nl/reisinformatie/halte/NL:S:30009518) |
+| Station Bijlmer ArenA | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:Q:30009522](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009522) |
 | Station Diemen Zuid | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-02 | [NL:S:30009542](https://www.gvb.nl/reisinformatie/halte/NL:S:30009542) |
 | Station Duivendrecht | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009551](https://www.gvb.nl/reisinformatie/halte/NL:S:30009551) |
-| Station Holendrecht | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30000171](https://www.gvb.nl/reisinformatie/halte/NL:Q:30000171) |
+| Station Holendrecht | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009526](https://www.gvb.nl/reisinformatie/halte/NL:S:30009526) |
 | Station Lelylaan | ✅ step-free | GVB: Rolstoelvriendelijk; lift fault gone 2026-11-07 | [NL:S:30004322](https://www.gvb.nl/reisinformatie/halte/NL:S:30004322) |
 | Station RAI | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30007404](https://www.gvb.nl/reisinformatie/halte/NL:Q:30007404) |
 | Station Sloterdijk | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30002294](https://www.gvb.nl/reisinformatie/halte/NL:S:30002294) |
 | Station Zuid | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30007408](https://www.gvb.nl/reisinformatie/halte/NL:S:30007408) |
-| Strandvliet | ❌ not step-free | GVB: niet rolstoelvriendelijk | [NL:Q:30009521](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009521) |
+| Strandvliet | ✅ step-free | GVB: Rolstoelvriendelijk since 2026-12-31 (was niet) | [NL:Q:30009521](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009521) |
 | Van der Madeweg | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:Q:30009517](https://www.gvb.nl/reisinformatie/halte/NL:Q:30009517) |
 | Venserpolder | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009540](https://www.gvb.nl/reisinformatie/halte/NL:S:30009540) |
 | Verrijn Stuartweg | ✅ step-free | GVB: Rolstoelvriendelijk | [NL:S:30009544](https://www.gvb.nl/reisinformatie/halte/NL:S:30009544) |
@@ -145,9 +145,11 @@ Keep this table in step with `accessibility.json` when a station changes. [`step
 
 ## Open items
 
-- **Burg. De Vlugtlaan**: set back to "yes" and remove `lift_out` once GVB's lift faults no longer list the street–platform lift. Its search term "Vlugtlaan" is not yet tested in GVB's search box.
-- **Full station check**: overdue; the last one was 2026-10-27 (monthly).
-- **Search terms**: checked against a live fault for Weesperplein, Diemen Zuid, Lelylaan, Centraal, Station Zuid, Overamstel, Waterlooplein, Ganzenhoef and Wibautstraat. The others are GVB's station names, shortened; confirm each when it first shows a fault.
+- **Burg. De Vlugtlaan**: set back to "yes" and remove `lift_out` once GVB's lift faults no longer list the street–platform lift.
+- **Eight stations changed from "niet" to "Rolstoelvriendelijk" at once** (Europaplein, Gaasperplas, Gein, Isolatorweg, Reigersbos, Spaklerweg, Station Bijlmer ArenA, Strandvliet), seen 2026-12-31. GVB still says "Niet rolstoel vriendelijk" elsewhere (tram stop Keizersgracht), so the label does tell stops apart, but no announcement was found. Look at these eight again at the next check; back to "no" if GVB does. Best confirmed by GVB or by a wheelchair user.
+- **Next full station check**: around 2027-01-31 (monthly).
+- **Planned lift work** (GVB's "Binnenkort", 2026-12-31), neither at a metro platform: Station Zuid's WTC-side tram/bus lift 8–18 Feb 2027, Sloterdijk's bus station Carrascoplein 22 Feb–4 Mar 2027. Kraaiennest's escalator hall–platform is out 11 Jan–25 Feb 2027.
+- **Search terms**: checked against a live fault for Weesperplein, Diemen Zuid, Lelylaan, Centraal, Station Zuid, Overamstel, Waterlooplein, Ganzenhoef, Wibautstraat and De Vlugtlaan ("Vlugtlaan"). The others are GVB's station names, shortened; confirm each when it first shows a fault.
 
 ## Check log
 
@@ -155,6 +157,7 @@ Newest first. One line per check, even when nothing changed.
 
 | Date | Kind | Result | By |
 |---|---|---|---|
+| 2026-12-31 | full | All 39 stations. Now "Rolstoelvriendelijk", were "niet" on 2026-10-27: Europaplein, Gaasperplas, Gein, Isolatorweg, Reigersbos, Spaklerweg, Station Bijlmer ArenA and Strandvliet; no lift fault at any → yes, decided by the maintainer. Gein's page read twice, fully loaded; as a control, the tram stop Keizersgracht (NL:S:30006073) still says "Niet rolstoel vriendelijk". No announcement of the change found. Holendrecht's code was wrong: NL:Q:30000171 is the bus stop Maasdrielhof; the metro stop is NL:S:30009526, Rolstoelvriendelijk → stays yes. The other 30 unchanged (Centraal Station's two pages read in this morning's check). Lift faults: Burg. De Vlugtlaan still the only one → stays no; "Vlugtlaan" finds it (1 resultaat). "Binnenkort" (after the user answered the cookie banner): Station Zuid's WTC-side tram/bus lift 8–18 Feb and Sloterdijk's bus station Carrascoplein 22 Feb–4 Mar 2027, neither at a metro platform. About 45 GVB page loads with pauses, by Claude in the browser pane. Now 38 step-free. | maintainer + Claude |
 | 2026-12-31 | lift faults | Centraal Station's lift busstation IJzijde–IJhal–metro 52 no longer listed; station pages NL:S:30009500 (metro 51/53/54) and NL:S:30009575 (metro 52) still Rolstoelvriendelijk → yes, `lift_out` removed. Burg. De Vlugtlaan (lift street–metro platform, updated 28 Dec 11:33) still listed → stays no, `lift_out`; the only lift fault listed. Escalator faults (Europaplein exit RAI, Centraal Station hellingbaan metro hall–Stationsplein-Oost and IJhal–busstation, Rietlandpark) don't change step-free. "Binnenkort" and De Vlugtlaan's search term not checked: the cookie banner was left for the user. 4 GVB page loads (one for the New Year timetable), by Claude in the browser pane. Now 30 step-free. | maintainer + Claude |
 | 2026-12-30 | lift faults | First check since 2026-11-15 (weekly checks missed). New fault at Burg. De Vlugtlaan (lift street–metro platform, updated 28 Dec 11:33) → no, `lift_out`; search term not re-tested (cookie banner). Wibautstraat no longer listed; station page NL:S:30009512 still Rolstoelvriendelijk (metro 51/53/54) → yes, `lift_out` removed. Centraal Station's Prins Hendrikkade-side lift no longer listed, but the lift busstation IJzijde–IJhal–metro 52 is (updated 25 Dec 07:33) → stays no, `lift_out`. No other lift faults. Escalator faults (De Pijp hall–Ceintuurbaan, Europaplein exit RAI, Centraal Station hellingbaan metro hall–Stationsplein-Oost and IJhal–busstation, Rietlandpark) don't change step-free. "Binnenkort" not checked: the cookie banner was left for the user. 2 GVB page loads, by Claude in the browser pane. Still 29 step-free. | maintainer + Claude |
 | 2026-11-15 | lift faults | No change. Only two lift faults listed: Wibautstraat (Grensstraat–hall, updated 13 Nov 16:39) and Centraal Station (Prins Hendrikkade side, updated 11 Nov 11:53) → both stay no, `lift_out`. No new metro lift faults. Escalator faults (Centraal Station hellingbaan metro hall–Stationsplein-Oost and Zuid-to-Oost platforms; Europaplein exit Scheldeplein; Station Bijlmer ArenA hall–metro platform; Rokin exit Spui; Ganzenhoef hall–metro platform; Rietlandpark) don't change step-free; Europaplein and Bijlmer ArenA are "niet rolstoelvriendelijk" anyway. "Binnenkort" (after the user chose in the cookie banner): no planned lift faults; escalator maintenance at Station RAI (hall–platform, 23 Nov–8 Dec) doesn't change step-free. 1 GVB page load, by Claude in the browser pane. Still 29 step-free. | maintainer + Claude |

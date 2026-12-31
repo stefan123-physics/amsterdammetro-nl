@@ -12,13 +12,12 @@ import {
   stepFreeReachable,
 } from "./network";
 
-// The lift-fault tests use Overamstel with its lift out. The real data changes
-// with every weekly lift check, so pin that one station here.
+// The real data changes with every check, so these tests use fixed states:
+// Gein and seven others not step-free, Overamstel with its lift out.
 vi.mock("./accessibility.json", async (importOriginal) => {
   const real = (await importOriginal<{ default: typeof import("./accessibility.json") }>()).default;
-  const name = "Amsterdam, Overamstel";
-  const stations = { ...real.stations, [name]: { ...real.stations[name], step_free: "no", lift_out: true } };
-  return { default: { ...real, stations } };
+  const { pinnedAccess } = await import("../test/pinnedAccess");
+  return { default: pinnedAccess(real) };
 });
 
 // A day after the last lift check, and long after it (a missed weekly check).

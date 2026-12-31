@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Lang } from "../i18n";
 import { type Page, pagePath } from "../i18n/paths";
 import { ROUTE_PAGES, STATION_PAGES, linesHtml, routeDir, routeHtml, sitemapXml, stationBody, stationHtml } from "./routeHtml";
@@ -8,6 +8,13 @@ import { MODEL, NICKNAMES, NOT_FOUND_BOOT, RAILS, notFoundHtml } from "./notFoun
 import { langOfPath, themeFor } from "../notfound/suggest";
 import { STATION_NAMES, stationOfSlug, stationSlug } from "../data/network";
 import { IMAGE_ALT, INDEXED_PAGES, PAGE_META, SITE_NAME } from "./site";
+
+// The real data changes with every check, so these tests use fixed states.
+vi.mock("../data/accessibility.json", async (importOriginal) => {
+  const real = (await importOriginal<{ default: typeof import("../data/accessibility.json") }>()).default;
+  const { pinnedAccess } = await import("../test/pinnedAccess");
+  return { default: pinnedAccess(real) };
+});
 
 // The real entry page, so a change to its head is caught here too. Vitest
 // runs from frontend/ (the test environment is jsdom, so no file: import.meta.url).

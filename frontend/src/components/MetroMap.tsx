@@ -26,7 +26,7 @@ import { focusFirst, MAP } from "../focus";
 import { getWebGLStatus } from "../webgl";
 import { type Quality, tooSlow } from "../quality";
 import { onIdleOrAfter } from "../mapIdle";
-import { keepViewOnLeave, loadView, type View } from "../mapView";
+import { keepViewInBackground, loadView, type View } from "../mapView";
 import { belowLabels, hideBusinesses, hideRoadNumbers } from "../mapPois";
 import { carried, carryOver } from "../i18n/translated";
 import { useLang, useT, type Lang } from "../i18n";
@@ -288,13 +288,13 @@ const ADDITIVE = {
 /** The camera where the visitor left it. Module-level, so a map rebuilt after
  *  a lost WebGL context opens on the same view instead of replaying the intro;
  *  carried over the reload of a language switch on a translated page too, and
- *  over a reload by a phone that cleared the page in the background. */
+ *  over the reload of a tab the browser had cleared in the background. */
 let lastView: View | null = carried<View>("mapView") ?? loadView();
 carryOver("mapView", () => lastView);
 /** Halfway the opening flight there is no place to come back to yet: a page
  *  left then simply plays it again. */
 let introOver = lastView !== null;
-keepViewOnLeave(() => (introOver ? lastView : null));
+keepViewInBackground(() => (introOver ? lastView : null));
 /** The last pick flown to. Module-level too: a rebuilt map gets the same
  *  `focusStation` again, and must stay where the visitor went since. */
 let flownTo: MetroMapProps["focusStation"] = null;

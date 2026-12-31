@@ -51,14 +51,21 @@ def _align_rt_epoch(rt_epoch: float, sched_epoch: float) -> Optional[float]:
     Amsterdam DST transitions make some local days 82800s or 90000s long, and
     a fixed-86400s shift misaligns trips whose RT and scheduled times fall on
     opposite sides of one of those two nights a year.
+
+    The shift is the one that lands closest to the schedule, not simply the
+    one to the scheduled date: a train due at 23:58 that comes at 00:03 has
+    its live time on the next date.
     """
+    # Close enough as it is: any whole-day shift would only move it away.
+    if abs(rt_epoch - sched_epoch) <= MAX_RT_DRIFT_S:
+        return rt_epoch
     rt_dt = datetime.fromtimestamp(rt_epoch, TZ)
-    sched_dt = datetime.fromtimestamp(sched_epoch, TZ)
-    day_shift = (sched_dt.date() - rt_dt.date()).days
-    aligned = (rt_dt + timedelta(days=day_shift)).timestamp() if day_shift else rt_epoch
-    if abs(aligned - sched_epoch) > MAX_RT_DRIFT_S:
-        return None
-    return aligned
+    to_sched_date = (datetime.fromtimestamp(sched_epoch, TZ).date() - rt_dt.date()).days
+    aligned = min(
+        ((rt_dt + timedelta(days=to_sched_date + d)).timestamp() for d in (-1, 0, 1)),
+        key=lambda ts: abs(ts - sched_epoch),
+    )
+    return aligned if abs(aligned - sched_epoch) <= MAX_RT_DRIFT_S else None
 
 
 def _dist_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:

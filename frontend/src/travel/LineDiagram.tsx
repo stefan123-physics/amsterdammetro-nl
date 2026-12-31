@@ -4,6 +4,7 @@ import { Place } from "../components/Place";
 import { AnimatedTrain, Station } from "../types";
 import { cumulativeMinutes, placeTrains } from "./diagram";
 import { JourneyLeg, NetworkLine } from "./types";
+import { FirstLastLines } from "./FirstLastMetro";
 import { LineBadge, Section, SkeletonRows, TrainChip, useNarrowScreen } from "./ui";
 import { useTravelT } from "./strings";
 import { Num } from "../components/Num";
@@ -184,6 +185,7 @@ export function LineDiagram({ network, lineId, onLine, trains, stations, colorOf
           )}
         </>
       )}
+      <FirstLastLines colorOf={colorOf} nowMs={nowMs} />
     </Section>
   );
 }

@@ -6,7 +6,7 @@ import { type Page, pagePath } from "../i18n/paths";
 import { ROUTE_PAGES, STATION_PAGES, linesHtml, routeDir, routeHtml, sitemapXml, stationBody, stationHtml } from "./routeHtml";
 import { MODEL, NICKNAMES, NOT_FOUND_BOOT, RAILS, notFoundHtml } from "./notFound";
 import { langOfPath, themeFor } from "../notfound/suggest";
-import { STATION_NAMES, stationOfSlug, stationSlug } from "../data/network";
+import { STATION_NAMES, checkedOn, stationOfSlug, stationSlug } from "../data/network";
 import { IMAGE_ALT, INDEXED_PAGES, PAGE_META, SITE_NAME } from "./site";
 
 // The real data changes with every check, so these tests use fixed states.
@@ -14,6 +14,11 @@ vi.mock("../data/accessibility.json", async (importOriginal) => {
   const real = (await importOriginal<{ default: typeof import("../data/accessibility.json") }>()).default;
   const { pinnedAccess } = await import("../test/pinnedAccess");
   return { default: pinnedAccess(real) };
+});
+// Never run out, whatever the day the tests run.
+vi.mock("../data/first-last.json", async (importOriginal) => {
+  const real = (await importOriginal<{ default: object }>()).default;
+  return { default: { ...real, made: "2026-12-31", valid_until: "2999-12-31" } };
 });
 
 // The real entry page, so a change to its head is caught here too. Vitest
@@ -159,8 +164,19 @@ describe("deploy config", () => {
       ...STATION_PAGES.filter((p) => p.indexed).map((p) => `${BASE}/${p.dir}/`),
     ].sort();
     expect(locs).toEqual(expected);
-    // No lastmod: nothing records when a page changed, and a wrong date is noise.
-    expect(SITEMAP).not.toContain("<lastmod>");
+  });
+
+  it("dates each page by its newest fact, and the homepage not at all", () => {
+    const dates = new Map(
+      [...SITEMAP.matchAll(/<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => [m[1], m[2]]),
+    );
+    expect(dates.get(`${BASE}/`)).toBeUndefined();
+    expect(dates.get(`${BASE}/en/`)).toBeUndefined();
+    expect(dates.get(`${BASE}/en/reisinfo`)).toBe("2026-12-31");
+    for (const p of STATION_PAGES.filter((p) => p.indexed)) {
+      const newest = ["2026-12-31", checkedOn(p.name)!].sort()[1];
+      expect(dates.get(`${BASE}/${p.dir}/`), p.dir).toBe(newest);
+    }
   });
 });
 
@@ -188,9 +204,23 @@ describe("station pages", () => {
     expect(page).toContain(`"item":"${BASE}/en/reisinfo/zuid/"`);
   });
 
-  it("says only stable facts: no live times, no lift faults", () => {
+  it("gives the first and last metro per direction, with the timetable's dates", () => {
+    const nl = stationBody("Amsterdam, Nieuwmarkt", "nl");
+    expect(nl).toContain("<h2>Eerste en laatste metro</h2>");
+    expect(nl).toMatch(/<th scope="row">M54 richting Gein<\/th><td>6:\d\d – 0:\d\d<\/td>/);
+    expect(nl.match(/<th scope="row">/g)).toHaveLength(6);
+    expect(nl).toContain("Volgens de dienstregeling zoals die op 31 december 2026 bekend was");
+    const en = stationBody("Amsterdam, Nieuwmarkt", "en");
+    expect(en).toContain("<h2>First and last metro</h2>");
+    expect(en).toContain("M54 towards Gein");
+    const travel = ROUTE_PAGES.find((r) => r.page === "/reisinfo" && r.lang === "nl")!.body;
+    expect(travel).toContain("M52 van Noord naar Station Zuid");
+    expect(travel.match(/<th scope="row">/g)).toHaveLength(10);
+  });
+
+  it("says only stable facts: no times outside the timetable, no lift faults", () => {
     for (const p of STATION_PAGES) {
-      const body = stationBody(p.name, p.lang);
+      const body = stationBody(p.name, p.lang).replace(/<table>[\s\S]*?<\/table>/, "");
       expect(body).not.toMatch(/\b\d{1,2}:\d{2}\b/);
       expect(body).not.toMatch(/buiten gebruik \(|out of service \(|lift_out/);
     }

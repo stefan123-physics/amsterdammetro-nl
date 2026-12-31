@@ -26,6 +26,7 @@ import { focusFirst, MAP } from "../focus";
 import { getWebGLStatus } from "../webgl";
 import { type Quality, tooSlow } from "../quality";
 import { onIdleOrAfter } from "../mapIdle";
+import { keepViewOnLeave, loadView, type View } from "../mapView";
 import { belowLabels, hideBusinesses, hideRoadNumbers } from "../mapPois";
 import { carried, carryOver } from "../i18n/translated";
 import { useLang, useT, type Lang } from "../i18n";
@@ -286,10 +287,14 @@ const ADDITIVE = {
 
 /** The camera where the visitor left it. Module-level, so a map rebuilt after
  *  a lost WebGL context opens on the same view instead of replaying the intro;
- *  carried over the reload of a language switch on a translated page too. */
-type View = { longitude: number; latitude: number; zoom: number; pitch: number; bearing: number };
-let lastView: View | null = carried<View>("mapView") ?? null;
+ *  carried over the reload of a language switch on a translated page too, and
+ *  over a reload by a phone that cleared the page in the background. */
+let lastView: View | null = carried<View>("mapView") ?? loadView();
 carryOver("mapView", () => lastView);
+/** Halfway the opening flight there is no place to come back to yet: a page
+ *  left then simply plays it again. */
+let introOver = lastView !== null;
+keepViewOnLeave(() => (introOver ? lastView : null));
 
 // Straight above where the intro ends, so the flight is one smooth zoom in.
 // Started elsewhere, flyTo arcs out and back to cover the distance, which on
@@ -523,7 +528,7 @@ export function MetroMap({
   // changes when the threshold is crossed. The ref guard matters: a setter
   // called with an unchanged value still renders while the train clock's own
   // update is pending, which is most frames.
-  const [showLabels, setShowLabelsState] = useState(INTRO_START.zoom >= LABEL_ZOOM);
+  const [showLabels, setShowLabelsState] = useState((lastView ?? INTRO_START).zoom >= LABEL_ZOOM);
   const showLabelsRef = useRef(showLabels);
   const setShowLabels = useCallback((show: boolean) => {
     if (show === showLabelsRef.current) return;
@@ -790,6 +795,7 @@ export function MetroMap({
     if (!introDone.current) {
       introDone.current = true;
       if (reduceMotionRef.current) {
+        introOver = true;
         map.jumpTo(INTRO_END);
         setShowLabels(map.getZoom() >= LABEL_ZOOM);
       } else {
@@ -799,7 +805,10 @@ export function MetroMap({
         // The timeout keeps the intro coming if "idle" is slow to fire.
         onIdleOrAfter(map, 2500, () => {
           map.flyTo({ ...INTRO_END, duration: 3200, essential: true });
-          map.once("moveend", () => setShowLabels(map.getZoom() >= LABEL_ZOOM));
+          map.once("moveend", () => {
+            introOver = true;
+            setShowLabels(map.getZoom() >= LABEL_ZOOM);
+          });
         });
       }
     }

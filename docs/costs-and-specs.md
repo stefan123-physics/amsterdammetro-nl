@@ -209,14 +209,16 @@ Total                      ~€5/month + your ops time
 
 ## Sizing checklist before launch
 
-- [ ] Backend **always on** (not free-tier spin-down) if you want 24/7 “LIVE” badge
-- [ ] **≥ 512 MB RAM** (1 GB safer for GTFS cold start)
+Checked on the live site on 31 December 2026. Disk size and region can only be seen in Render's dashboard.
+
+- [x] Backend **always on** (not free-tier spin-down) if you want 24/7 “LIVE” badge
+- [x] **≥ 512 MB RAM** (1 GB safer for GTFS cold start)
 - [ ] **≥ 1 GB disk** for GTFS zip + cache (persistent disk on Render optional but nice)
 - [ ] **EU region** for lower latency to OVapi
-- [ ] Register **amsterdammetro.nl** and configure DNS ([domain.md](./domain.md))
-- [ ] Set `VITE_API_URL` + `CORS_ORIGINS` (already in `render.yaml`)
-- [ ] Expect **~430 GB/month inbound** bandwidth on backend (included on most paid plans; confirm provider limits)
-- [ ] No need to pay for map tiles or transit API keys
+- [x] Register **amsterdammetro.nl** and configure DNS ([domain.md](./domain.md))
+- [x] Set `VITE_API_URL` + `CORS_ORIGINS` (already in `render.yaml`)
+- Expect **~430 GB/month inbound** bandwidth on backend (included on most paid plans; confirm provider limits)
+- No need to pay for map tiles or transit API keys
 
 ---
 

@@ -187,8 +187,8 @@ Done before building, to answer one question: **how do we make the station pages
 
 ## 🧪 Done means
 
-- [ ] `curl -I https://amsterdammetro.nl/does-not-exist` returns **404**, and the page has `noindex`. *Built and checked locally with `npm run preview`; on the live site after deploy and after deleting the `/*` rule in Render's dashboard ([render-deploy-plan.md](render-deploy-plan.md#routing-dashboard)).*
-- [ ] `curl https://amsterdammetro.nl/reisinfo/waterlooplein/` shows a station-specific `<title>`, description and canonical without JavaScript. *Built and checked locally; live after deploy.*
+- [x] `curl -I https://amsterdammetro.nl/does-not-exist` returns **404**, and the page has `noindex`. *Live, checked on 31 December 2026. It needed deleting the `/*` rule in Render's dashboard ([render-deploy-plan.md](render-deploy-plan.md#routing-dashboard)).*
+- [x] `curl https://amsterdammetro.nl/reisinfo/waterlooplein/` shows a station-specific `<title>`, description and canonical without JavaScript. *Live, checked on 31 December 2026.*
 - [x] `?station=Waterlooplein&lijn=51` has a canonical to `/reisinfo/waterlooplein/`: the app moves the station into the path and sets the canonical without the query.
 - [x] The sitemap is generated and lists only real, indexable URLs (82, no `lastmod`).
 - [x] No live times in any prerendered HTML (tested in `routeHtml.test.ts`).

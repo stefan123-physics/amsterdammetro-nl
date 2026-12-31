@@ -99,6 +99,9 @@ export interface Status {
 /** A train enriched with its fetch timestamp for client-side dead reckoning. */
 export interface AnimatedTrain extends Train {
   fetchedAt: number; // ms epoch when this position was computed
+  /** Still being drawn `m` metres off (+ is ahead) at `from`, shrinking to
+   *  nothing over `ms`: see glideFrom in animate.ts. */
+  glide?: { m: number; from: number; ms: number };
 }
 
 export interface Departure {

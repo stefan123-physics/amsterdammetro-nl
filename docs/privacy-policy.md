@@ -16,7 +16,7 @@ This privacy policy applies to **Amsterdam Metro Live** (https://amsterdammetro.
 Stefan  
 Timpaan 1-B  
 1628 MT Hoorn, Netherlands  
-Email: raimonflower@gmail.com
+Email: hello@stefan.gift
 
 ---
 
@@ -90,7 +90,7 @@ The app itself sets **no** cookies and uses no tracking or analytics. (Our hosti
 
 If you are in the European Economic Area or the United Kingdom, you may have the right to access, rectification, erasure, restriction of or objection to processing of your personal data, and to data portability where applicable. What is stored in your browser (section 3) you can delete yourself at any time in your browser settings.
 
-To exercise your rights, email **raimonflower@gmail.com**. We reply within the legal period (usually one month under the GDPR).
+To exercise your rights, email **hello@stefan.gift**. We reply within the legal period (usually one month under the GDPR).
 
 You have the right to lodge a complaint with the Dutch supervisory authority: **Autoriteit Persoonsgegevens (AP)** — https://autoriteitpersoonsgegevens.nl/
 
@@ -116,7 +116,7 @@ We may update this privacy policy from time to time. The "Last updated" date at 
 
 ## 12. Contact
 
-Questions about this privacy policy or how we process data: Stefan — **raimonflower@gmail.com**
+Questions about this privacy policy or how we process data: Stefan — **hello@stefan.gift**
 
 ---
 
